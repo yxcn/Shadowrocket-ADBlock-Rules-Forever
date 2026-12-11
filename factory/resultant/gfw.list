@@ -1423,6 +1423,7 @@ DOMAIN-SUFFIX,axios.com,PROXY
 DOMAIN-SUFFIX,axureformac.com,PROXY
 DOMAIN-SUFFIX,azirevpn.com,PROXY
 URL-REGEX,^[a-zA-Z][a-zA-Z0-9+.-]*://(?:[a-zA-Z0-9-]+\.)*boxun[a-zA-Z0-9.-]*\.azurewebsites\.net(?=[:/?\x23]|$),PROXY
+DOMAIN-SUFFIX,buygpt.pro,PROXY
 DOMAIN-SUFFIX,boylove.cc,PROXY
 DOMAIN-SUFFIX,blue-plus.net,PROXY
 DOMAIN-SUFFIX,briarproject.org,PROXY
@@ -1593,6 +1594,7 @@ DOMAIN-SUFFIX,buzzsprout.com,PROXY
 DOMAIN-SUFFIX,bvpn.com,PROXY
 DOMAIN-SUFFIX,bwh1.net,PROXY
 DOMAIN-SUFFIX,bypasscensorship.org,PROXY
+DOMAIN-SUFFIX,cohere.com,PROXY
 DOMAIN-SUFFIX,cnyes.com,PROXY
 DOMAIN-SUFFIX,cmoney.tw,PROXY
 DOMAIN-SUFFIX,cmmedia.com.tw,PROXY
