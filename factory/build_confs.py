@@ -1,95 +1,60 @@
-# -*- coding: utf-8 -*-
-
+"""Render DNS Plus from local templates and rule lists."""
 import re
-import time
+
+from dns_rules import IPV4, compact
+from publications import DNS_NAME, PROFILE
+from rule_io import FACTORY, RESULTANT, timestamp
+
+# The original matcher tests prefixes, including addresses followed by a mask.
+# Compressed IPv6 already matches at "::". Uncompressed addresses can end in IPv4.
+HEX = r'[0-9A-Fa-f]{1,4}'
+OCTET = r'(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)'
+IPV6 = re.compile(rf'::|(?:{HEX}:){{1,7}}:|(?:{HEX}:){{7}}{HEX}|'
+                  rf'(?:{HEX}:){{6}}{OCTET}(?:\.{OCTET}){{3}}')
 
 
-from publications import CONFIG_NAMES
-from dns_rules import compact
+def rule(text, policy):
+    if text.startswith('#'):
+        return text
+    for pattern, mask in ((IPV4, '/32'), (IPV6, '/128')):
+        if pattern.match(text):
+            address = text if '/' in text else text + mask
+            return f'IP-CIDR,{address},{policy}'
+    kind = 'DOMAIN-KEYWORD' if '.' not in text and len(text) > 1 else 'DOMAIN-SUFFIX'
+    return f'{kind},{text},{policy}'
 
 
 def getRulesStringFromFile(path, kind, excluded=()):
-    file = open(path, 'r', encoding='utf-8')
-    contents = file.readlines()
-    ret = ''
-
-    for content in contents:
-        content = content.strip('\r\n')
-        if not len(content) or content in excluded:
-            continue
-
-        if content.startswith('#'):
-            ret += content + '\n'
-        else:
-            prefix = 'DOMAIN-SUFFIX'
-            if re.match(r'\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}', content):
-                prefix = 'IP-CIDR'
-                if '/' not in content:
-                    content += '/32'
-            elif re.match(r'((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:)))(%.+)?', content):
-                prefix = 'IP-CIDR'
-                if '/' not in content:
-                    content += '/128'
-            elif '.' not in content and len(content) > 1:
-                prefix = 'DOMAIN-KEYWORD'
-
-            ret += prefix + ',%s,%s\n' % (content, kind)
-
-    return ret
+    with open(path, encoding='utf-8') as source:
+        rows = (line.rstrip('\r\n') for line in source)
+        return ''.join(rule(row, kind) + '\n' for row in rows if row and row not in excluded)
 
 
-# get head and foot
-str_head = open('template/sr_head.txt', 'r', encoding='utf-8').read()
-str_head_dns = open('template/sr_head_dns.txt', 'r', encoding='utf-8').read()
-str_foot = open('template/sr_foot.txt', 'r', encoding='utf-8').read()
+def values(build_time):
+    ai = getRulesStringFromFile(FACTORY / 'manual_ai.txt', 'AI')
+    excluded = {line.split(',')[1] for line in ai.splitlines() if line.startswith('DOMAIN-SUFFIX,')}
+    # DNS Plus rejects ad domains early, but explicit proxy networks precede ad IPs.
+    ads = (getRulesStringFromFile(FACTORY / 'manual_reject.txt', 'Reject') +
+           getRulesStringFromFile(RESULTANT / 'ad.list', 'Reject')).splitlines()
+    return {
+        'build_time': build_time,
+        'gfwlist': (RESULTANT / 'gfw.list').read_text(encoding='utf-8'),
+        'manual_ai': ai,
+        'manual_proxy': getRulesStringFromFile(FACTORY / 'manual_proxy.txt', 'Proxy'),
+        'manual_proxy_plus_without_ai': getRulesStringFromFile(FACTORY / 'manual_proxy_plus.txt', 'Proxy', excluded),
+        'ad_domains': '\n'.join(s for s in ads if not s.startswith('IP-CIDR,')),
+        'ad_ips': '\n'.join(s for s in ads if s.startswith('IP-CIDR,')),
+    }
 
 
-# make values
-values = {}
+def render(build_time):
+    data = values(build_time)
+    parts = ('sr_head_dns', DNS_NAME, 'sr_foot')
+    text = ''.join((FACTORY / 'template' / f'{part}.txt').read_text(encoding='utf-8') for part in parts)
+    for mark in re.findall(r'{{(.+)}}', text):
+        text = text.replace('{{' + mark + '}}', data[mark])
+    return compact(text)
 
-values['build_time'] = time.strftime("%Y-%m-%d %H:%M:%S")
 
-values['top500_direct'] = getRulesStringFromFile('resultant/top500_direct.list', 'Direct')
-
-with open('resultant/gfw.list', encoding='utf-8') as gfw_file:
-    values['gfwlist'] = gfw_file.read()
-
-values['ad'] = getRulesStringFromFile('resultant/ad.list', 'Reject')
-
-values['manual_direct'] = getRulesStringFromFile('manual_direct.txt', 'Direct')
-values['manual_proxy']  = getRulesStringFromFile('manual_proxy.txt', 'Proxy')
-values['manual_reject'] = getRulesStringFromFile('manual_reject.txt', 'Reject')
-values['manual_proxy_plus'] = getRulesStringFromFile('manual_proxy_plus.txt', 'Proxy')
-values['manual_ai'] = getRulesStringFromFile('manual_ai.txt', 'AI')
-ai_domains = {
-    rule.split(',')[1]
-    for rule in values['manual_ai'].splitlines()
-    if rule.startswith('DOMAIN-SUFFIX,')
-}
-# Only the DNS Plus variant uses AI; other Plus configurations keep their policies.
-values['manual_proxy_plus_without_ai'] = getRulesStringFromFile(
-    'manual_proxy_plus.txt', 'Proxy', excluded=ai_domains)
-
-# Only domain blocks should move ahead of general proxy domains. Keep IP
-# rejections behind the explicit proxy networks, as in the original template.
-ad_lines = (values['manual_reject'] + values['ad']).splitlines()
-values['ad_domains'] = '\n'.join(line for line in ad_lines if not line.startswith('IP-CIDR,'))
-values['ad_ips'] = '\n'.join(line for line in ad_lines if line.startswith('IP-CIDR,'))
-
-# make confs
-for conf_name in CONFIG_NAMES:
-    file_template = open('template/'+conf_name+'.txt', 'r', encoding='utf-8')
-    template = file_template.read()
-
-    head = str_head_dns if conf_name == 'sr_cnip_ad_plus_dns' else str_head
-    template = head + template + str_foot
-
-    marks = re.findall(r'{{(.+)}}', template)
-
-    for mark in marks:
-        template = template.replace('{{'+mark+'}}', values[mark])
-
-    if conf_name == 'sr_cnip_ad_plus_dns':
-        template = compact(template)
-    with open('../'+conf_name+'.conf', 'w', encoding='utf-8') as file_output:
-        file_output.write(template)
+if __name__ == '__main__':
+    PROFILE.write_text(render(timestamp()), encoding='utf-8')

@@ -14,7 +14,7 @@
 
 ------------------------------------------------------
 
-这里是一系列好用的Shadowrocket规则，针对 [Shadowrocket](https://liguangming.com/Shadowrocket) 开发，支持广告过滤。规则定义了哪些网站可以直连，哪些必须走代理，规则是一个纯文本文件，无法提供魔法上网功能。使用 Python 按照一定的规则和模板定期自动生成，并且使用开源的力量，集众人之力逐渐完善。
+本项目只维护一份 [Shadowrocket](https://liguangming.com/Shadowrocket) 主配置 **DNS Plus**。它按域名和 IP 分流，支持广告过滤、国内直连 DNS 和独立的 AI 代理组。配置不包含代理节点，使用前请自行导入节点。
 
 **正在使用手机浏览本页面的用户 [请点击这里](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/) ，查看完整的说明文档。**
 
@@ -22,25 +22,18 @@
 
 - 自动转换最新版本的 `EasyList`, `EasyList China`, `Peter Lowe 广告和隐私跟踪域名`，`乘风规则` 为 SR 规则，全面去除广告且去除重复；
 - 包括自定义的广告过滤规则，针对 iOS 端的网页广告、App 广告和视频广告；
-- 提供多个规则文件供大家自由选择或者自由切换使用；
-- 专门针对 ShadowRocket 开发，可以保证与 SR 的兼容性；
-- 将 [Apple及其CDN域名](https://raw.githubusercontent.com/felixonmars/dnsmasq-china-list/master/apple.china.conf) 进行优化；
+- `apple.cn`、`apple.com.cn` 和 `icloud.com.cn` 优先直连，其他 Apple 服务按 Plus 规则分流。
 - 方便的快捷指令与自动化联动，每天自动更新规则；
-- 由于世界排名 top 500 网站列表已无法通过无账户/免费方式取得，故原来的 top500 检测方法失效。我已根据旧的 top500 榜单重构了新的 top500 网站连接情况表。**同时，希望大家可以帮助 pull requests 一份最新的 top500 榜单: [格式](https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/blob/build/factory/resultant/top500_manual.list)**
 - **所有发布的规则都会在每天北京时间 07:00 触发构建，验证通过后发布**
 
 
-两份配置每天同步官方 GFWList，在宽泛直连规则之前匹配。上游例外优先于同一名单内的代理条目，AI、广告和手工规则保持各自优先级。
+DNS Plus 每天同步官方 GFWList，在宽泛直连规则之前匹配。上游例外优先于同一名单内的代理条目，AI、广告和手工规则保持各自优先级。
 
 ## 规则列表
 
-规则 | 规定代理的网站 | 规定直连的网站
---- | ----------- | -------------
-[白名单规则 + 去广告 + Plus 代理](#白名单过滤--广告--plus-代理) | 其他网站 + Plus 域名强制代理 | top500 网站中可直连的网站、中国网站
-[国内外划分 + 去广告 + Plus 代理 + DNS 防泄漏](#国内外划分--广告--plus-代理--dns-防泄漏) | 国外网站 + Plus 域名强制代理 | 中国网站
+[下载 DNS Plus 配置](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns.conf) · [查看分流规则及二维码](#国内外划分--广告--plus-代理--dns-防泄漏)
 
-- 以上所有规则，局域网内请求均直连。
-- 可以下载多个规则切换使用。
+已使用 `sr_cnip_ad_plus_dns.conf` 的用户继续使用原地址。此前订阅其他版本的用户需要导入 DNS Plus，并同步修改快捷指令中的配置链接。
 
 ## 规则使用方法
 
@@ -87,13 +80,9 @@ INTP | Jack of all trades | I use Arch BTW
 > 换句话说，2000 行的规则和 50 行的规则在 SR 中均为同一量级的时间复杂度 O(1)。
 
 
-- **你提供了这么多规则，如何选择适合我的？**
+- **如何添加自定义规则？**
 
-> 需要已知境外网站直连时选 Top500 白名单，需要按中国 IP 直连时选国内外划分。两份配置都过滤广告，DNS Plus 还可为 AI 单独选择节点。
-
-- **你提供了这么多规则，却没有我想要的 o(>.<)o**
-
-> 有任何建议或疑问，[请联系我](#问题反馈)。
+> 请参阅[自定义规则修改与发布](IOS%20Shadowrocket%20Config/自定义规则修改与发布.md)。有建议或疑问可[反馈问题](#问题反馈)。
 
 - **广告过滤不完全？**
 
@@ -115,7 +104,7 @@ INTP | Jack of all trades | I use Arch BTW
 
 **如何贡献代码？**
 
-通常的情况下，对 [factory 目录](https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/tree/build/factory) 下的 3 个 `manual_*.txt` 文件做对应修改即可。**Pull requests 请发送至 build 分支。**
+代理、AI 和广告规则可以在 [factory 目录](factory/README.md) 修改。直连例外写入 `factory/template/sr_cnip_ad_plus_dns.txt`。**Pull requests 请发送至 build 分支。**
 
 **如何拥有自己的定制化规则？**
 
@@ -133,20 +122,6 @@ INTP | Jack of all trades | I use Arch BTW
 
 ----------------------------------------
 
-## 白名单过滤 + 广告 + Plus 代理
-
-在白名单 + 广告过滤的基础上，将 Apple / Microsoft / Google / OpenAI / Claude 等 Plus 域名强制走代理，适合需要使用 Apple Intelligence、iCloud Private Relay、Microsoft 365、Google、AI 服务的用户。
-
-- 直连：top500 网站中可直连的境外网站、中国网站
-- 代理：默认代理其余的所有境外网站
-- 包含广告过滤
-- **Plus 域名强制代理**
-
-规则地址：<https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_top500_whitelist_ad_plus.conf>
-
-![二维码](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/figure/sr_top500_whitelist_ad_plus.png)
-
-
 ## 国内外划分 + 广告 + Plus 代理 + DNS 防泄漏
 
 本配置启用 Shadowrocket None/TUN 兼容模式、私有 IP 应答，并接入 [blackmatrix7 ChinaMaxNoIP 社区域名集](https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Shadowrocket/ChinaMaxNoIP)。命中国内域名直连规则时优先使用阿里或腾讯 DoH。`always-ip-address = true` 让 Shadowrocket 也解析代理域名，默认和备用的 Cloudflare、Google DoH 地址均带 `#proxy`，随首页当前选择的节点发送查询。
@@ -156,7 +131,7 @@ INTP | Jack of all trades | I use Arch BTW
 - 包含广告过滤
 - **Plus 域名强制代理**
 
-本配置包含 `AI` 手动代理组，将 OpenAI / ChatGPT / Claude 的 8 个显式域名交给该组，优先于通用代理与国内域名规则。组内仅列出手机已导入、名称以 `residen-`、`Band` 或 `US-Band` 开头的节点（区分大小写），筛选表达式为 `^(residen-|Band|US-Band)`。在 `AI` 组内手动选择所需节点；本组不添加 `PROXY` 候选，也不筛减首页的节点列表。使用前需确保至少已导入一个匹配名称的节点。公开配置不包含节点凭据，也不会添加住宅节点；住宅或链式节点需要先在客户端配置。Top500 白名单配置使用 `Proxy` 策略。
+本配置包含 `AI` 手动代理组，将 OpenAI / ChatGPT / Claude 的 8 个显式域名交给该组，优先于通用代理与国内域名规则。组内仅列出手机已导入、名称以 `residen-`、`Band` 或 `US-Band` 开头的节点（区分大小写），筛选表达式为 `^(residen-|Band|US-Band)`。在 `AI` 组内手动选择所需节点。本组不添加 `PROXY` 候选，也不筛减首页的节点列表。使用前需确保至少已导入一个匹配名称的节点。公开配置不包含节点凭据，也不会添加住宅节点。住宅或链式节点需要先在客户端配置。
 
 筛选条件由远程配置统一下发，每日重新构建仍会保留，无需直接编辑手机配置。在「配置」页更新 `sr_cnip_ad_plus_dns.conf` 后，核对当前使用的配置及「代理分组」中的 `AI`；仅更新首页节点订阅不会更新此分组。保持全局路由为「配置」，并用新请求日志核对 OpenAI / Claude 域名的命中策略及节点。更新前保留原配置副本，原有本地模块继续独立管理。
 

@@ -1,29 +1,37 @@
 """First-match checks for the DNS Plus configuration."""
+import re
+
+IPV4 = re.compile(r'\d{1,3}(?:\.\d{1,3}){3}')
+
+
+def suffixes(host, min_labels=1):
+    """Include the host itself, then each parent down to the requested depth."""
+    yield host
+    labels = host.split('.')
+    for start in range(1, len(labels) - min_labels + 1):
+        yield '.'.join(labels[start:])
+
+
+def parse_domain(line):
+    if line.startswith(('DOMAIN,', 'DOMAIN-SUFFIX,')):
+        kind, host, policy = line.partition('#')[0].strip().split(',')
+        return kind, host.lower(), policy.upper()
 
 
 def domains(text):
-    for line in text.splitlines():
-        if line.startswith(('DOMAIN,', 'DOMAIN-SUFFIX,')):
-            kind, host, policy = line.split('#', 1)[0].strip().split(',')
-            yield kind, host.lower(), policy.upper()
+    return filter(None, map(parse_domain, text.splitlines()))
 
 
 def compact(text):
     """Remove only fully covered domain rules. Exact exceptions keep their subtree."""
-    suffixes, exact = set(), set()
+    seen = {'DOMAIN': set(), 'DOMAIN-SUFFIX': set()}
     output = []
     for line in text.splitlines(keepends=True):
-        if line.startswith(('DOMAIN,', 'DOMAIN-SUFFIX,')):
-            kind, host, _ = next(domains(line))
-            labels = host.split('.')
-            if any('.'.join(labels[i:]) in suffixes for i in range(len(labels))):
+        if parsed := parse_domain(line):
+            kind, host, _ = parsed
+            if host in seen[kind] or not seen['DOMAIN-SUFFIX'].isdisjoint(suffixes(host)):
                 continue
-            if kind == 'DOMAIN':
-                if host in exact:
-                    continue
-                exact.add(host)
-            else:
-                suffixes.add(host)
+            seen[kind].add(host)
         output.append(line)
     return ''.join(output)
 

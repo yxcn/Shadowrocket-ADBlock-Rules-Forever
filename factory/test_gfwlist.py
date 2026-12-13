@@ -5,14 +5,9 @@ from gfwlist import convert
 
 class GFWListTests(unittest.TestCase):
     def test_scope_and_exception_order(self):
-        rules = convert("""[AutoProxy 0.2.9]
-||example.com
-@@||safe.example.com
-@@||*.tokenplus.app
-www.example.net
-|http://site.example/news
-||cdn*.site.example
-""").splitlines()
+        source = ['[AutoProxy 0.2.9]', '||example.com', '@@||safe.example.com', '@@||*.tokenplus.app',
+                  'www.example.net', '|http://site.example/news', '||cdn*.site.example']
+        rules = convert('\n'.join(source) + '\n').splitlines()
         self.assertEqual(rules[0], 'DOMAIN-SUFFIX,safe.example.com,DIRECT')
         self.assertIn('DOMAIN,www.example.net,PROXY', rules)
         wildcard, path, cdn = [line.split(',')[1] for line in rules if line.startswith('URL-REGEX,')]

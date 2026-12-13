@@ -1,66 +1,50 @@
 """Extract whole-domain advertising blocks for Shadowrocket."""
 
 import re
-import time
-from pathlib import Path
+from dns_rules import IPV4, suffixes
+from rule_io import RESULTANT, timestamp, write_list
 
-
+EASYLIST = 'https://easylist-downloads.adblockplus.org'
 rules_url = [
-    # EasyList China
-    'https://easylist-downloads.adblockplus.org/easylistchina.txt',
-    # EasyList + China
-    'https://easylist-downloads.adblockplus.org/easylistchina+easylist.txt',
-    # 乘风 广告过滤规则
-    'https://raw.githubusercontent.com/xinggsf/Adblock-Plus-Rule/master/rule.txt',
-    # Peter Lowe 广告和隐私跟踪域名
-    'https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=0&mimetype=plaintext',
+    f'{EASYLIST}/easylistchina.txt',
+    f'{EASYLIST}/easylistchina+easylist.txt',
+    'https://raw.githubusercontent.com/xinggsf/Adblock-Plus-Rule/master/rule.txt',  # 乘风
+    'https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=0&mimetype=plaintext',  # Peter Lowe
 ]
 
-RESULTANT = Path(__file__).resolve().parent / 'resultant'
 DOMAIN = re.compile(r'[a-z0-9][-a-z0-9]{0,62}(?:\.[a-z0-9][-a-z0-9]{0,62})*\.[a-z0-9][-a-z0-9]+')
-IPV4 = re.compile(r'\d{1,3}(?:\.\d{1,3}){3}')
+
+
+def valid_host(host):
+    return host if DOMAIN.fullmatch(host) or IPV4.fullmatch(host) else None
 
 
 def blocked_host(rule):
     # Preserve the host-only representations accepted by the existing blocklist.
     host = re.sub(r'^\|?https?://', '', rule.lower()).removeprefix('||')
     host = host.lstrip('.*').rstrip('/*').rstrip('^')
-    host = re.sub(r':\d{2,5}$', '', host)
-    if DOMAIN.fullmatch(host) or IPV4.fullmatch(host):
-        return host
-    return None
+    return valid_host(re.sub(r':\d{2,5}$', '', host))
 
 
 def exception_host(rule):
-    # Paths, ports, protocol-specific filters and $options cannot be expressed
-    # as an unconditional exception in this whole-domain list.
+    # Paths, ports, protocols and $options never allow the entire host.
     host = rule.lower().removeprefix('||').removeprefix('*.')
-    host = re.sub(r'(?:\^|/\*|/)$', '', host)
-    if DOMAIN.fullmatch(host) or IPV4.fullmatch(host):
-        return host
-    return None
+    return valid_host(re.sub(r'(?:\^|/\*|/)$', '', host))
 
 
 def host_suffixes(host):
-    yield host
-    if not IPV4.fullmatch(host):
-        labels = host.split('.')
-        for index in range(1, len(labels) - 1):
-            yield '.'.join(labels[index:])
+    # An IP exception is exact. A domain exception never covers a whole TLD.
+    return iter((host,)) if IPV4.fullmatch(host) else suffixes(host, min_labels=2)
 
 
 def extract_domains(lines, ignored=()):
-    blocks = set()
-    exceptions = set()
-    for line in lines:
-        rule = line.strip()
+    blocks, exceptions = set(), set()
+    for rule in map(str.strip, lines):
         if rule.startswith('@@'):
-            host = exception_host(rule[2:])
-            if host:
+            if host := exception_host(rule[2:]):
                 exceptions.add(host)
         elif rule and not rule.startswith('!') and '$' not in rule and '##' not in rule:
-            host = blocked_host(rule)
-            if host:
+            if host := blocked_host(rule):
                 blocks.add(host)
 
     # A DOMAIN-SUFFIX block for a parent would also reject an excepted child.
@@ -71,18 +55,13 @@ def extract_domains(lines, ignored=()):
 
 
 def download_rules(url):
-    import requests
+    from scanner import fetch
 
     print('loading... ' + url)
-    for attempt in range(5):
-        response = requests.get(url, timeout=30)
-        if response.status_code == 200:
-            if not response.text.lstrip('\ufeff \r\n\t').startswith('[Adblock Plus'):
-                raise SystemExit('Unexpected ad list format from ' + url)
-            return response.text
-        if attempt < 4:
-            time.sleep(1)
-    raise SystemExit(f'error in request {url}\n\treturn code: {response.status_code}')
+    text = fetch(url, timeout=30).text
+    if not text.lstrip('\ufeff \r\n\t').startswith('[Adblock Plus'):
+        raise SystemExit('Unexpected ad list format from ' + url)
+    return text
 
 
 def main():
@@ -90,10 +69,7 @@ def main():
     with (RESULTANT / 'ad_ignore.list').open(encoding='utf-8') as file:
         ignored = [line.strip() for line in file if line.strip() and not line.startswith('#')]
     domains = extract_domains((line for source in sources for line in source.splitlines()), ignored)
-    with (RESULTANT / 'ad.list').open('w', encoding='utf-8') as file:
-        file.write('# adblock rules refresh time: ' + time.strftime('%Y-%m-%d %H:%M:%S') + '\n')
-        for host in domains:
-            file.write(host + '\n')
+    write_list(RESULTANT / 'ad.list', 'adblock rules refresh time', timestamp(), domains)
     print('done.')
 
 
