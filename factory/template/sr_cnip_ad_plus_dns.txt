@@ -6,21 +6,43 @@
 # 命中国内域名直连规则时优先使用阿里/腾讯 DoH。默认和备用查询经当前代理节点访问 Cloudflare/Google DoH。
 #
 
+# 保留精确资源例外，避免被广告列表或整域规则提前匹配
+DOMAIN,c.pki.goog,DIRECT
+DOMAIN,cdn-china.ampproject.org,DIRECT
+DOMAIN,checkin.gstatic.com,DIRECT
+DOMAIN,clientservices.googleapis.com,DIRECT
+DOMAIN,connectivitycheck.gstatic.com,DIRECT
+DOMAIN,csi.gstatic.com,DIRECT
+DOMAIN,dl.google.com,DIRECT
+DOMAIN,firebase-settings.crashlytics.com,DIRECT
+DOMAIN,fonts.googleapis.com,DIRECT
+DOMAIN,fonts.gstatic.com,DIRECT
+DOMAIN,g0.gstatic.com,DIRECT
+DOMAIN,g1.gstatic.com,DIRECT
+DOMAIN,i.pki.goog,DIRECT
+DOMAIN,o.pki.goog,DIRECT
+DOMAIN,ocsp.pki.goog,DIRECT
+DOMAIN,redirector.gvt1.com,DIRECT
+DOMAIN,safebrowsing.googleapis.com,DIRECT
+DOMAIN,ssl.gstatic.com,DIRECT
+DOMAIN,tools.google.com,DIRECT
+DOMAIN,update.googleapis.com,DIRECT
+DOMAIN,www.gstatic.com,PROXY
+DOMAIN,cdn.ampproject.org,PROXY
+DOMAIN,imasdk.googleapis.com,PROXY
+DOMAIN,challenges.cloudflare.com,PROXY
+DOMAIN,accounts.google.com,PROXY
+DOMAIN,login.microsoftonline.com,PROXY
+
 {{manual_ai}}
 
-{{manual_proxy_plus_without_ai}}
+# 先拦截具体广告域名，后匹配共享 CDN 和通用代理
+{{ad_domains}}
 
-DOMAIN-SUFFIX,ampproject.org,PROXY # Google AMP issue#237
-
-{{manual_proxy}}
-
-{{manual_reject}}
-
-{{ad}}
-
-# Google ASN（AS15169）兜底规则
-IP-CIDR,8.8.8.8/32,PROXY
-IP-CIDR,8.8.4.4/32,PROXY
+# 中国区 Apple 服务
+DOMAIN-SUFFIX,icloud.com.cn,DIRECT
+DOMAIN-SUFFIX,apple.com.cn,DIRECT
+DOMAIN-SUFFIX,apple.cn,DIRECT
 
 # 海外产品及共享接口例外优先于社区国内域名集
 DOMAIN-SUFFIX,tiktokv.com,PROXY
@@ -36,6 +58,19 @@ DOMAIN,doh.pub,DIRECT
 # 保留旧国内 DNS 模块中未被社区名单覆盖的通义服务
 DOMAIN-SUFFIX,tongyi.aliyun.com,DIRECT
 DOMAIN,document-ai-public-prod.oss-cn-beijing.aliyuncs.com,DIRECT
+
+{{manual_proxy_plus_without_ai}}
+
+DOMAIN-SUFFIX,ampproject.org,PROXY # Google AMP issue#237
+
+{{manual_proxy}}
+
+{{ad_ips}}
+
+# Google ASN（AS15169）兜底规则
+IP-CIDR,8.8.8.8/32,PROXY
+IP-CIDR,8.8.4.4/32,PROXY
+
 # Official GFWList (exceptions first)
 {{gfwlist}}
 # End of GFWList

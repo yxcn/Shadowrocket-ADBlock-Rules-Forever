@@ -1,6 +1,7 @@
 """Published Shadowrocket configurations and pre-deployment checks."""
 
 from pathlib import Path
+from dns_rules import compact, verify_dns
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_NAMES = (
@@ -20,9 +21,14 @@ def verify():
     check_files({p.stem for p in (ROOT / 'figure').glob('*.png')}, set(CONFIG_NAMES))
 
     gfw_rules = (ROOT / 'factory/resultant/gfw.list').read_text(encoding='utf-8')
-    block = '# Official GFWList (exceptions first)\n' + gfw_rules + '\n# End of GFWList'
+    raw_block = '# Official GFWList (exceptions first)\n' + gfw_rules + '\n# End of GFWList'
     for name in CONFIG_NAMES:
         content = (ROOT / (name + '.conf')).read_text(encoding='utf-8')
+        block = raw_block
+        if name == 'sr_cnip_ad_plus_dns':
+            verify_dns(content)
+            prefix = content.split('# Official GFWList (exceptions first)', 1)[0]
+            block = compact(prefix + raw_block)[len(prefix):]
         if not gfw_rules.strip() or content.count(block) != 1:
             raise SystemExit(f'Missing or inconsistent GFWList: {name}')
         before, after = content.split(block)

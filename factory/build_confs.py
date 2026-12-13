@@ -5,6 +5,7 @@ import time
 
 
 from publications import CONFIG_NAMES
+from dns_rules import compact
 
 
 def getRulesStringFromFile(path, kind, excluded=()):
@@ -69,6 +70,12 @@ ai_domains = {
 values['manual_proxy_plus_without_ai'] = getRulesStringFromFile(
     'manual_proxy_plus.txt', 'Proxy', excluded=ai_domains)
 
+# Only domain blocks should move ahead of general proxy domains. Keep IP
+# rejections behind the explicit proxy networks, as in the original template.
+ad_lines = (values['manual_reject'] + values['ad']).splitlines()
+values['ad_domains'] = '\n'.join(line for line in ad_lines if not line.startswith('IP-CIDR,'))
+values['ad_ips'] = '\n'.join(line for line in ad_lines if line.startswith('IP-CIDR,'))
+
 # make confs
 for conf_name in CONFIG_NAMES:
     file_template = open('template/'+conf_name+'.txt', 'r', encoding='utf-8')
@@ -77,11 +84,12 @@ for conf_name in CONFIG_NAMES:
     head = str_head_dns if conf_name == 'sr_cnip_ad_plus_dns' else str_head
     template = head + template + str_foot
 
-    file_output = open('../'+conf_name+'.conf', 'w', encoding='utf-8')
-
     marks = re.findall(r'{{(.+)}}', template)
 
     for mark in marks:
         template = template.replace('{{'+mark+'}}', values[mark])
 
-    file_output.write(template)
+    if conf_name == 'sr_cnip_ad_plus_dns':
+        template = compact(template)
+    with open('../'+conf_name+'.conf', 'w', encoding='utf-8') as file_output:
+        file_output.write(template)
