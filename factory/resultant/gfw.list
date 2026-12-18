@@ -2801,6 +2801,7 @@ URL-REGEX,^http://lyfhk\.net(?=[:/?\x23]|$),PROXY
 DOMAIN-SUFFIX,lzjscript.com,PROXY
 DOMAIN-SUFFIX,lzmtnews.org,PROXY
 DOMAIN-SUFFIX,leonardo.ai,PROXY
+DOMAIN-SUFFIX,mobilism.org,PROXY
 DOMAIN-SUFFIX,my-formosa.com.tw,PROXY
 DOMAIN-SUFFIX,moneynet.com.tw,PROXY
 DOMAIN-SUFFIX,master-insight.com,PROXY
