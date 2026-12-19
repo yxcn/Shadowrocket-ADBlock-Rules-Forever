@@ -5,21 +5,26 @@ from pathlib import Path
 import re
 import unittest
 
-from build_confs import render, rule
-from publications import CONFIG_NAMES, PROFILE, ROOT
+from build_confs import render_release, rule
+from publications import CONFIG_NAMES, PROFILE, ROOT, SPLIT
 
 
 class RebuildTests(unittest.TestCase):
     def test_dns_plus_byte_for_byte(self):
-        self.assertEqual(CONFIG_NAMES, ('sr_cnip_ad_plus_dns',))
+        self.assertEqual(CONFIG_NAMES, ('sr_cnip_ad_plus_dns', 'sr_cnip_ad_plus_dns_split'))
         baseline = Path(os.environ.get('SR_BASELINE', ROOT))
         original = (baseline / PROFILE.name).read_bytes()
         stamp = re.search(rb'^# build time: UTC ([0-9-]+ [0-9:]+)$', original, re.M)
         self.assertIsNotNone(stamp, 'Missing build time')
-        actual = render(stamp[1].decode('ascii')).encode('utf-8')
-        if actual != original:
-            self.fail(f'{PROFILE.name} differs: expected {hashlib.sha256(original).hexdigest()}, '
-                      f'got {hashlib.sha256(actual).hexdigest()}')
+        full, split, files = render_release(stamp[1].decode('ascii'))
+        for path, content in {PROFILE: full, SPLIT: split, **files}.items():
+            relative = path.relative_to(ROOT)
+            with self.subTest(path=relative):
+                expected = (baseline / relative).read_bytes()
+                actual = content.encode('utf-8')
+                if actual != expected:
+                    self.fail(f'{relative} differs: expected {hashlib.sha256(expected).hexdigest()}, '
+                              f'got {hashlib.sha256(actual).hexdigest()}')
 
     def test_rule_formats(self):
         for host in ('192.0.2.5', '2001:db8::1', '::1', 'fe80::a%en0',

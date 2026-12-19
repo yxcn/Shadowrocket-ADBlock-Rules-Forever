@@ -14,9 +14,18 @@ on:
 
   workflow_dispatch:
 
+concurrency:
+  group: dns-plus-build
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@v4
 
@@ -26,10 +35,28 @@ jobs:
       - name: Run auto-build.sh
         run: ./factory/auto_build.sh
 
+      - name: Check build branch has not moved
+        run: test "$(git ls-remote origin refs/heads/build | cut -f1)" = "$GITHUB_SHA"
+
       - name: Deploy
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           BRANCH: build
           FOLDER: .
           commit-message : 'Nightly build'
+
+      - name: Verify public profiles, rule sets and QR codes
+        run: python3 factory/verify_pages.py --wait 780
+
+      - name: Keep verified release for recovery
+        uses: actions/upload-artifact@v7
+        with:
+          name: dns-plus-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            sr_cnip_ad_plus_dns.conf
+            sr_cnip_ad_plus_dns_split.conf
+            rules/*.list
+            figure/*.png
 

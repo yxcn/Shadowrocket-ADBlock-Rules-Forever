@@ -1,8 +1,10 @@
 """Render DNS Plus from local templates and rule lists."""
+import os
 import re
+import tempfile
 
 from dns_rules import IPV4, compact
-from publications import DNS_NAME, PROFILE
+from publications import DNS_NAME, PROFILE, SPLIT, SETS, check_release, reference
 from rule_io import FACTORY, RESULTANT, timestamp
 
 # The original matcher tests prefixes, including addresses followed by a mask.
@@ -34,27 +36,68 @@ def values(build_time):
     ai = getRulesStringFromFile(FACTORY / 'manual_ai.txt', 'AI')
     excluded = {line.split(',')[1] for line in ai.splitlines() if line.startswith('DOMAIN-SUFFIX,')}
     # DNS Plus rejects ad domains early, but explicit proxy networks precede ad IPs.
-    ads = (getRulesStringFromFile(FACTORY / 'manual_reject.txt', 'Reject') +
-           getRulesStringFromFile(RESULTANT / 'ad.list', 'Reject')).splitlines()
-    return {
+    data = {
         'build_time': build_time,
         'gfwlist': (RESULTANT / 'gfw.list').read_text(encoding='utf-8'),
         'manual_ai': ai,
         'manual_proxy': getRulesStringFromFile(FACTORY / 'manual_proxy.txt', 'Proxy'),
         'manual_proxy_plus_without_ai': getRulesStringFromFile(FACTORY / 'manual_proxy_plus.txt', 'Proxy', excluded),
-        'ad_domains': '\n'.join(s for s in ads if not s.startswith('IP-CIDR,')),
-        'ad_ips': '\n'.join(s for s in ads if s.startswith('IP-CIDR,')),
     }
+    for prefix, path in (('manual_', FACTORY / 'manual_reject.txt'), ('', RESULTANT / 'ad.list')):
+        ads = getRulesStringFromFile(path, 'Reject').splitlines()
+        data[prefix + 'ad_domains'] = '\n'.join(s for s in ads if not s.startswith('IP-CIDR,'))
+        data[prefix + 'ad_ips'] = '\n'.join(s for s in ads if s.startswith('IP-CIDR,'))
+    return data
 
 
-def render(build_time):
+def render_release(build_time):
+    """Compact in original first-match order before separating downloaded rules."""
     data = values(build_time)
     parts = ('sr_head_dns', DNS_NAME, 'sr_foot')
     text = ''.join((FACTORY / 'template' / f'{part}.txt').read_text(encoding='utf-8') for part in parts)
-    for mark in re.findall(r'{{(.+)}}', text):
-        text = text.replace('{{' + mark + '}}', data[mark])
-    return compact(text)
+    external = {source for source, _, _ in SETS.values()}
+    for mark, value in data.items():
+        if mark not in external:
+            text = text.replace('{{' + mark + '}}', value)
+    full, split, files = [], [], {}
+    seen = {'DOMAIN': set(), 'DOMAIN-SUFFIX': set()}
+    for chunk in re.split(r'({{[a-z_]+}})', text):
+        if not chunk.startswith('{{'):
+            part = compact(chunk, seen)
+            full.append(part)
+            split.append(part.replace('# build time: UTC ' + build_time, '# DNS Plus (local profile)'))
+            continue
+        key = chunk[2:-2]
+        part = compact(data[key], seen)
+        full.append(part)
+        refs = []
+        for path, (source, policy, _) in SETS.items():
+            if source != key:
+                continue
+            refs.append(reference(path))
+            files[path] = ''.join(line.rsplit(',', 1)[0] + '\n' for line in part.splitlines()
+                                  if not line.startswith('#') and line.endswith(',' + policy))
+        split.append('\n'.join(refs))
+    return ''.join(full), ''.join(split), files
+
+
+def render(build_time):
+    return render_release(build_time)[0]
+
+
+def build(build_time):
+    full, split, files = render_release(build_time)
+    previous = {path: path.read_text(encoding='utf-8') for path in (PROFILE, SPLIT, *SETS) if path.exists()}
+    check_release(full, split, files, previous)
+    for path, content in {**files, SPLIT: split, PROFILE: full}.items():
+        if previous.get(path) == content:
+            continue
+        path.parent.mkdir(exist_ok=True)
+        with tempfile.NamedTemporaryFile('w', dir=path.parent, encoding='utf-8', delete=False) as pending:
+            pending.write(content)
+        os.chmod(pending.name, 0o644)
+        os.replace(pending.name, path)
 
 
 if __name__ == '__main__':
-    PROFILE.write_text(render(timestamp()), encoding='utf-8')
+    build(timestamp())

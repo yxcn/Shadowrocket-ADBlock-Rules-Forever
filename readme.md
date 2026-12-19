@@ -14,7 +14,7 @@
 
 ------------------------------------------------------
 
-本项目只维护一份 [Shadowrocket](https://liguangming.com/Shadowrocket) 主配置 **DNS Plus**。它按域名和 IP 分流，支持广告过滤、国内直连 DNS 和独立的 AI 代理组。配置不包含代理节点，使用前请自行导入节点。
+[Shadowrocket](https://liguangming.com/Shadowrocket) 的 **DNS Plus** 提供分离版与完整版。它按域名和 IP 分流，支持广告过滤、国内直连 DNS 和独立的 AI 代理组。配置不包含代理节点，使用前请自行导入节点。
 
 **正在使用手机浏览本页面的用户 [请点击这里](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/) ，查看完整的说明文档。**
 
@@ -23,7 +23,7 @@
 - 自动转换最新版本的 `EasyList`, `EasyList China`, `Peter Lowe 广告和隐私跟踪域名`，`乘风规则` 为 SR 规则，全面去除广告且去除重复；
 - 包括自定义的广告过滤规则，针对 iOS 端的网页广告、App 广告和视频广告；
 - `apple.cn`、`apple.com.cn` 和 `icloud.com.cn` 优先直连，其他 Apple 服务按 Plus 规则分流。
-- 方便的快捷指令与自动化联动，每天自动更新规则；
+- 分离版让主配置保存在本地，广告和 GFWList 通过远程规则集更新。
 - **所有发布的规则都会在每天北京时间 07:00 触发构建，验证通过后发布**
 
 
@@ -31,22 +31,25 @@ DNS Plus 每天同步官方 GFWList，在宽泛直连规则之前匹配。上游
 
 ## 规则列表
 
-[下载 DNS Plus 配置](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns.conf) · [查看分流规则及二维码](#国内外划分--广告--plus-代理--dns-防泄漏)
+| 版本 | 适用场景 | 远程规则集 |
+| --- | --- | --- |
+| [分离版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns_split.conf) · [二维码](figure/sr_cnip_ad_plus_dns_split.png) | 日常使用，保留手工规则、AI 分组及 DNS 设置 | 4 份广告和 GFWList 名单，加上 ChinaMaxNoIP，共 5 份 |
+| [完整版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns.conf) · [二维码](figure/sr_cnip_ad_plus_dns.png) | 沿用原地址，或作为本地回退副本 | 内嵌广告和 GFWList，仅 ChinaMaxNoIP 远程更新 |
 
-已使用 `sr_cnip_ad_plus_dns.conf` 的用户继续使用原地址。此前订阅其他版本的用户需要导入 DNS Plus，并同步修改快捷指令中的配置链接。
+两版由同一套模板和名单生成。每次发布前都将分离版展开，核对规则内容、顺序和策略。两版均已集成国内直连 DNS。使用其他配置时可参考[国内服务 DNS 模块](IOS%20Shadowrocket%20Config/国内服务DNS模块.md)。
 
 ## 规则使用方法
 
-`sr_cnip_ad_plus_dns.conf` 已集成社区国内域名规则集和国内直连 DNS。使用其他主配置时，可选用[国内服务 DNS 模块](IOS%20Shadowrocket%20Config/国内服务DNS模块.md)，为指定服务单独设置国内 DoH；该模块独立安装和更新。
-
-方法一：用 Safari 或 ShadowRocket 扫描二维码即可。
-方法二：在 ShadowRocket 应用中，进入 [配置] 页面，点击右上角加号，将规则文件地址粘贴到 url 处，点击“下载”即可。
-
-最好让 ShadowRocket 断开并重新连接一次，以确保新的规则文件生效。
+1. 保留一份已验证可用的完整版。在「配置」点右上角加号下载分离版，或扫描对应的二维码。请用独立文件名，避免覆盖当前配置。
+2. 打开新文件的「纯文本编辑」。通过 URL 下载时，客户端可能写入 `update-url`。删除该行并保存，确认文件菜单中已无「更新」选项。每份需保留的本地副本都要单独检查。
+3. 编译配置，检查「规则集 URL」已加载 5/5、规则及 AI 组均非空。为 AI 组选择已导入的节点，用「测试规则」确认常用域名分流。通过后再选「使用配置」，全局路由选择「配置」。
+4. 若规则数为 0、名单下载失败或分流异常，立即切回已验证的本地完整版。重新下载到另一文件排查，保留问题文件。完整版正常时应有数万条规则，分离版只有数百条本地规则和引用。
 
 ## 如何自动更新
-步骤一：安装[捷径](https://www.icloud.com/shortcuts/20bd590bc99e4ef0a157d2fe6e8c273d)，并填写规则文件地址；
-步骤二：打开“快捷指令”下方的“自动化”，轻击右上角加号，点击“创建个人自动化”，选择“特定时间”，设定时间为 8:05 或更晚的时间（规则生成需要一定时间），点击下一步，点击添加操作，选择 APP 栏，找到快捷指令，选择“运行快捷指令”，点击浅色“快捷指令”，选择“Shadowrocket 规则自动更新”，点击下一步，关闭运行前询问（可选），点击完成即可。
+
+在 iOS 允许后台 App 刷新，在 Shadowrocket 的「设置 → 配置」开启自动后台更新。按[客户端使用指南](https://github.com/LOWERTOP/Shadowrocket/blob/main/README.md#自动更新)，当前本地配置没有 `update-url` 时会刷新其远程资源。可用「编译配置」手动检查。模块、节点订阅各自更新。
+
+不要再用定时快捷指令覆盖本地配置。北京时间 07:00 是计划触发时间，构建、部署和缓存刷新均可能延后。主配置中的 DNS、AI 筛选条件或手工规则有变化时，请另存新版本，验证后切换。保留更新地址会允许整份文件被替换。
 
 如果出现无法正常跳转 Safari 对 google.cn 的请求的情况，请在每次更新后点击规则后方的ℹ️，点击 HTTPS 解密，将 HTTPS 解密关闭，返回，再开启，即可正常跳转。
 
@@ -133,17 +136,17 @@ INTP | Jack of all trades | I use Arch BTW
 
 本配置包含 `AI` 手动代理组，将 OpenAI / ChatGPT / Claude 的 8 个显式域名交给该组，优先于通用代理与国内域名规则。组内仅列出手机已导入、名称以 `residen-`、`Band` 或 `US-Band` 开头的节点（区分大小写），筛选表达式为 `^(residen-|Band|US-Band)`。在 `AI` 组内手动选择所需节点。本组不添加 `PROXY` 候选，也不筛减首页的节点列表。使用前需确保至少已导入一个匹配名称的节点。公开配置不包含节点凭据，也不会添加住宅节点。住宅或链式节点需要先在客户端配置。
 
-筛选条件由远程配置统一下发，每日重新构建仍会保留，无需直接编辑手机配置。在「配置」页更新 `sr_cnip_ad_plus_dns.conf` 后，核对当前使用的配置及「代理分组」中的 `AI`；仅更新首页节点订阅不会更新此分组。保持全局路由为「配置」，并用新请求日志核对 OpenAI / Claude 域名的命中策略及节点。更新前保留原配置副本，原有本地模块继续独立管理。
+更新主配置时，核对「代理分组」中的 `AI` 选择。只更新远程规则集或首页节点订阅不会调整筛选条件。使用新请求日志确认 OpenAI 和 Claude 的实际出口。
 
-TikTok 接口按 `tiktokv.com`、`tiktokv.eu` 两个域名后缀匹配，已有广告拦截优先。它们和 CapCut 海外域名、`qwen.ai`、`lv-api.ulikecam.com`、`lv-pc-api.ulikecam.com` 的代理例外都在社区国内名单之前。共享 CDN 只能按域名判断。仅凭 GEOIP 判为直连的连接可能已使用默认 DNS 完成查询。国内直连 DNS 解析失败时也可回退到经代理的备用 DoH。
+TikTok 的 `tiktokv.com`、`tiktokv.eu`、`tiktokv.us`、`tiktok.com` 及 `tiktokcdn.com`、`tiktokcdn-us.com`、`tiktokcdn-eu.com` 保留在主配置中，具体广告拦截优先。它们和 CapCut 海外域名、`qwen.ai`、`lv-api.ulikecam.com`、`lv-pc-api.ulikecam.com` 的代理例外都在社区国内名单之前。共享 CDN 只能按域名判断。仅凭 GEOIP 判为直连的连接可能已使用默认 DNS 完成查询。国内直连 DNS 解析失败时也可回退到经代理的备用 DoH。
 
 为衔接原 Domestic-DNS 覆盖，保留 `tongyi.aliyun.com` 及其子域名、`document-ai-public-prod.oss-cn-beijing.aliyuncs.com` 两项国内直连例外，不扩大到整个阿里云公共域名。
 
 在 Shadowrocket 更新并使用本配置，确认远程 Rule Set URL 已更新后，可关闭 `Domestic-DNS` 并重连。保留模块文件可供其他主配置或回退使用。每日构建保留本 DNS 策略；社区域名内容通过规则集 URL 单独拉取，更新节点订阅不等于更新配置或规则集。验证请同时查看 DNS 与实际连接日志，不能仅凭配置名称或规则匹配判断 App 提速。
 
-规则地址：<https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns.conf>
+[分离版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns_split.conf) · [完整版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns.conf)
 
-![二维码](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/figure/sr_cnip_ad_plus_dns.png)
+![分离版二维码](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/figure/sr_cnip_ad_plus_dns_split.png) ![完整版二维码](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/figure/sr_cnip_ad_plus_dns.png)
 
 
 ## 鸣谢

@@ -1,0 +1,11 @@
+URL-REGEX,^https?:\/\/(?=.*?(2x3|ni5|j5o))[a-z0-9.-]+\.xn--ngstr-lra8j\.com$
+DOMAIN-SUFFIX,www.gov.tw
+DOMAIN-SUFFIX,www.typepad.com
+DOMAIN-SUFFIX,static.typepad.com
+DOMAIN-SUFFIX,ci.android.com
+DOMAIN-SUFFIX,crl.pki.goog
+DOMAIN-SUFFIX,i.pki.goog
+DOMAIN-SUFFIX,c.pki.goog
+DOMAIN-SUFFIX,o.pki.goog
+DOMAIN-SUFFIX,ocsp.pki.goog
+DOMAIN-SUFFIX,redirector.gvt1.com

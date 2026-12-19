@@ -37,6 +37,7 @@ DOMAIN,login.microsoftonline.com,PROXY
 {{manual_ai}}
 
 # 先拦截具体广告域名，后匹配共享 CDN 和通用代理
+{{manual_ad_domains}}
 {{ad_domains}}
 
 # 中国区 Apple 服务
@@ -47,6 +48,11 @@ DOMAIN-SUFFIX,apple.cn,DIRECT
 # 海外产品及共享接口例外优先于社区国内域名集
 DOMAIN-SUFFIX,tiktokv.com,PROXY
 DOMAIN-SUFFIX,tiktokv.eu,PROXY
+DOMAIN-SUFFIX,tiktokv.us,PROXY
+DOMAIN-SUFFIX,tiktok.com,PROXY
+DOMAIN-SUFFIX,tiktokcdn.com,PROXY
+DOMAIN-SUFFIX,tiktokcdn-us.com,PROXY
+DOMAIN-SUFFIX,tiktokcdn-eu.com,PROXY
 DOMAIN-SUFFIX,capcut.com,PROXY
 DOMAIN-SUFFIX,capcutapi.com,PROXY
 DOMAIN-SUFFIX,capcutcdn.com,PROXY
@@ -65,6 +71,7 @@ DOMAIN-SUFFIX,ampproject.org,PROXY # Google AMP issue#237
 
 {{manual_proxy}}
 
+{{manual_ad_ips}}
 {{ad_ips}}
 
 # Google ASN（AS15169）兜底规则

@@ -1,18 +1,30 @@
 # 规则文件开发说明
 
-项目只发布 DNS Plus。`build_confs.py` 按顺序读取 `template/sr_head_dns.txt`、`template/sr_cnip_ad_plus_dns.txt` 和 `template/sr_foot.txt`，填入规则后生成根目录的 `sr_cnip_ad_plus_dns.conf`。`publications.py` 会检查配置和二维码，缺少文件或有多余的发布文件都会使构建失败。
+同一套模板生成 `sr_cnip_ad_plus_dns.conf` 和 `sr_cnip_ad_plus_dns_split.conf`。前者内嵌下载名单，后者在原位置引用以下文件，策略由主配置指定。两版都继续引用上游 ChinaMaxNoIP 域名集。
 
-## 验证重构前后的配置
+| 文件 | 策略 | 顺序 |
+| --- | --- | --- |
+| `rules/ad-domains.list` | REJECT | 手工广告域名之后，通用代理域名之前 |
+| `rules/ad-ip.list` | REJECT | 手工代理网段和手工广告网段之后 |
+| `rules/gfw-direct.list` | DIRECT | GFWList 的直连例外优先 |
+| `rules/gfw-proxy.list` | PROXY | GFWList 的其他条目，先于国内直连 |
 
-在 `factory/` 目录执行 `python3 -B -m unittest discover` 可离线核对规则、辅助工具和 DNS Plus。`test_rebuild.py` 从对照文件读取构建时间，使用当前模板和本地名单在内存中重建配置，逐字节比较所有内容，包括空行、注释和规则顺序。默认对照仓库根目录的 `sr_cnip_ad_plus_dns.conf`。
+`build_confs.py` 在同一个去重过程中保留手工条目和下载来源的边界。TikTok 的接口和视频域名随本地主配置保留。分离版不写每日时间戳，单纯刷新名单时无需重新下载主配置。
 
-单独检查一次重构时，先在仓库外保留原版 `sr_cnip_ad_plus_dns.conf`，保持 `resultant/` 和手工名单不变。在 `factory/` 下将 `SR_BASELINE` 指向备份目录即可复核。
+## 验证构建与发布
+
+在 `factory/` 执行 `python3 -B -m unittest discover` 可离线核对规则、异常输入、发布校验和两版成品。重建测试沿用完整版的时间戳，逐字节对照两个配置及四份规则集。默认使用仓库内的文件。也可以在仓库外按原目录结构保存这六个文件，保持 `resultant/` 和手工名单不变后指定对照目录。
 
 ```bash
 SR_BASELINE=/path/to/previous-release python3 -B -m unittest test_rebuild
 ```
 
-日常更新用 `./auto_build.sh`。它先运行规则和辅助工具测试，再通过 `bash ./index.sh.bat` 下载广告名单和 GFWList、生成配置。最后校验本轮配置能否重现，生成二维码并运行 `publications.py`。更新上游时请保持 `SR_BASELINE` 未设置，避免拿新名单和旧版订阅比较。
+日常更新运行 `./auto_build.sh`，不要设置 `SR_BASELINE`。脚本先做离线测试，再下载名单、生成配置，运行重建和异常测试，最后生成二维码并校验发布文件。
+
+- 生成前检查关键区段、AI、DNS、直连与最终兜底。完整版至少 50,000 条，分离版至少 500 条，广告域名至少 45,000 条，GFW 代理至少 3,000 条。广告 IP 和 GFW 直连名单均须非空。任一文件的规则数相对工作区原成品减少超过 20% 时中止，请先核实上游变化。
+- 按规则集的声明位置和策略展开分离版，和完整版逐条比对，并检查关键域名的第一条命中。通过后再写入目标文件。两份配置均不写入 `update-url`，客户端通过链接导入后仍须检查。
+- Pages 直接读取 `build` 分支，手工推送前应在本地完成校验。工作流在部署后运行 `python3 factory/verify_pages.py --wait 780`。两份配置、四份规则集和两个二维码均须在原地址返回 HTTP 200 且 SHA-256 与构建结果一致。此检查不覆盖外部 ChinaMaxNoIP 服务。
+- 验证通过后，Actions 将这八份文件保留 30 天。线上校验失败会标红本次运行，无法撤回已经下发的文件。可从最近一次成功构建的制品或对应 Git 提交恢复，先在本地用已验证的完整版维持分流。回退分离版时还需核对远程规则集的版本。
 
 ## 手工配置的文件
 
@@ -30,7 +42,7 @@ SR_BASELINE=/path/to/previous-release python3 -B -m unittest test_rebuild
 
 **manual_ai.txt**
 
-OpenAI / ChatGPT / Claude 的显式域名列表，仅供 `sr_cnip_ad_plus_dns` 使用，生成指向 `AI` 手动组的规则。该组在 `template/sr_head_dns.txt` 定义，使用 `policy-regex-filter=^(residen-|Band|US-Band)` 从客户端已导入的节点中筛选成员，只匹配 `residen-`、`Band` 或 `US-Band` 开头的名称，区分大小写。组内不添加 `PROXY` 或其他不匹配的候选，节点由用户手动选择。筛选条件随生成的远程配置发布，客户端更新配置即可获得，无需在手机上编辑正则。
+OpenAI / ChatGPT / Claude 的显式域名列表，由两版配置共用，生成指向 `AI` 手动组的规则。该组在 `template/sr_head_dns.txt` 定义，使用 `policy-regex-filter=^(residen-|Band|US-Band)` 从客户端已导入的节点中筛选成员，只匹配 `residen-`、`Band` 或 `US-Band` 开头的名称，区分大小写。组内不添加 `PROXY` 或其他不匹配的候选，节点由用户手动选择。筛选条件随生成的远程配置发布，客户端更新配置即可获得，无需在手机上编辑正则。
 
 **manual_proxy_plus.txt**
 

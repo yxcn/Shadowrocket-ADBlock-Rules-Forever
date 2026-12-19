@@ -22,9 +22,10 @@ def domains(text):
     return filter(None, map(parse_domain, text.splitlines()))
 
 
-def compact(text):
+def compact(text, seen=None):
     """Remove only fully covered domain rules. Exact exceptions keep their subtree."""
-    seen = {'DOMAIN': set(), 'DOMAIN-SUFFIX': set()}
+    if seen is None:
+        seen = {'DOMAIN': set(), 'DOMAIN-SUFFIX': set()}
     output = []
     for line in text.splitlines(keepends=True):
         if parsed := parse_domain(line):
@@ -61,7 +62,9 @@ def verify_dns(content):
                   'www.google.com www.apple.com www.icloud.com login.microsoftonline.com '
                   'www.youtube.com www.capcut.com capcutcdn.com capcutapi.com chat.qwen.ai '
                   'lv-api.ulikecam.com lv-pc-api.ulikecam.com example.cloudfront.net '
-                  'example.amazonaws.com challenges.cloudflare.com'),
+                  'example.amazonaws.com challenges.cloudflare.com api-h2.tiktokv.com '
+                  'www.tiktok.com api.tiktokv.eu api.tiktokv.us v45.tiktokcdn.com '
+                  'v16.tiktokcdn-us.com v16.tiktokcdn-eu.com'),
     }
     # Check the first domain match, including the order of exact and suffix entries.
     rules = list(domains(content.split('DOMAIN-SET,', 1)[0]))
