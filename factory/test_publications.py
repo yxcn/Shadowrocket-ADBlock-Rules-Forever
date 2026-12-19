@@ -1,12 +1,13 @@
 """Offline negative tests for the generated profiles, rule sets and Pages gate."""
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 import requests
 
-from publications import (CHINA, PROFILE, RULES, SETS, SPLIT, check_release, check_size,
+import china
+from publications import (BASE_URL, CHINA, PROFILE, RULES, RULE_FILES, SPLIT, check_release, check_size,
                           reference, sections, set_rows)
-from verify_pages import check_url, verify_pages
+from verify_pages import PUBLIC_FILES, check_url, verify_pages
 
 
 class PublicationTests(unittest.TestCase):
@@ -14,7 +15,42 @@ class PublicationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.full = PROFILE.read_text(encoding='utf-8')
         cls.split = SPLIT.read_text(encoding='utf-8')
-        cls.files = {path: path.read_text(encoding='utf-8') for path in SETS}
+        cls.files = {path: path.read_text(encoding='utf-8') for path in RULE_FILES}
+
+    def test_shared_domain_set(self):
+        self.assertEqual(len(RULE_FILES), 5)
+        self.assertEqual(CHINA, f'DOMAIN-SET,{BASE_URL}rules/china-max-no-ip.list,DIRECT')
+        for profile in (self.full, self.split):
+            self.assertNotIn(china.RAW_URL, profile)
+            self.assertEqual(sections(profile)['[Rule]'].count(CHINA), 1)
+            for bad in (CHINA.replace('DIRECT', 'PROXY'), CHINA.replace('DOMAIN-SET', 'RULE-SET'),
+                        f'DOMAIN-SET,{china.RAW_URL},DIRECT', CHINA + '\n' + CHINA):
+                with self.assertRaises(ValueError):
+                    sections(profile.replace(CHINA, bad))
+        incomplete = self.files.copy()
+        del incomplete[china.LIST]
+        with self.assertRaisesRegex(ValueError, 'china-max-no-ip.list'):
+            check_release(self.full, self.split, incomplete)
+
+    def test_bad_china_download_leaves_all_outputs_untouched(self):
+        from build_confs import build
+        china_text = self.files[china.LIST]
+        short = ''.join(row for row in china_text.splitlines(keepends=True) if not row.startswith('.'))
+        short += '.short.test\n'
+        self.assertLess(china.domain_count(short), 100000)
+        with patch('build_confs.tempfile.NamedTemporaryFile') as write:
+            for bad in ('', '<html></html>\n', short, china_text + 'FINAL,DIRECT\n'):
+                with patch('china.download', return_value=bad), self.assertRaises(ValueError):
+                    build('test', refresh_china=True)
+            with patch('china.download', side_effect=requests.Timeout()), self.assertRaises(requests.Timeout):
+                build('test', refresh_china=True)
+            write.assert_not_called()
+
+    def test_china_relative_drop_even_above_floor(self):
+        current = self.files[china.LIST]
+        previous = current + ''.join(f'.older-{i}.test\n' for i in range(china.domain_count(current) // 3))
+        with self.assertRaisesRegex(ValueError, 'china-max-no-ip.list'):
+            check_release(self.full, self.split, self.files, {china.LIST: previous})
 
     def test_invalid_profiles(self):
         header = self.split.partition('[Rule]')[0]
@@ -93,10 +129,12 @@ class PublicationTests(unittest.TestCase):
     @patch('verify_pages.check_url')
     @patch('verify_pages.time.sleep')
     def test_retry_is_bounded_and_rechecks_release(self, sleep, check, verify):
-        check.side_effect = [None, requests.Timeout(), *([None] * 8)]
+        self.assertEqual(len(PUBLIC_FILES), 9)
+        self.assertIn(china.LIST, PUBLIC_FILES)
+        check.side_effect = [None, requests.Timeout(), *([None] * len(PUBLIC_FILES))]
         with patch('builtins.print'):
             verify_pages(60)
-        self.assertEqual(check.call_count, 10)
+        self.assertEqual(check.call_args_list, [call(PROFILE), call(SPLIT), *map(call, PUBLIC_FILES)])
         sleep.assert_called_once()
         check.side_effect = ValueError('old')
         with self.assertRaises(ValueError):

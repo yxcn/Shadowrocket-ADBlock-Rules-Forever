@@ -1,10 +1,12 @@
 """Render DNS Plus from local templates and rule lists."""
+import argparse
 import os
 import re
 import tempfile
 
+import china
 from dns_rules import IPV4, compact
-from publications import DNS_NAME, PROFILE, SPLIT, SETS, check_release, reference
+from publications import CHINA, DNS_NAME, PROFILE, SPLIT, SETS, check_release, reference
 from rule_io import FACTORY, RESULTANT, timestamp
 
 # The original matcher tests prefixes, including addresses followed by a mask.
@@ -38,6 +40,7 @@ def values(build_time):
     # DNS Plus rejects ad domains early, but explicit proxy networks precede ad IPs.
     data = {
         'build_time': build_time,
+        'china': CHINA,
         'gfwlist': (RESULTANT / 'gfw.list').read_text(encoding='utf-8'),
         'manual_ai': ai,
         'manual_proxy': getRulesStringFromFile(FACTORY / 'manual_proxy.txt', 'Proxy'),
@@ -50,7 +53,7 @@ def values(build_time):
     return data
 
 
-def render_release(build_time):
+def render_release(build_time, *, refresh_china=False):
     """Compact in original first-match order before separating downloaded rules."""
     data = values(build_time)
     parts = ('sr_head_dns', DNS_NAME, 'sr_foot')
@@ -59,7 +62,8 @@ def render_release(build_time):
     for mark, value in data.items():
         if mark not in external:
             text = text.replace('{{' + mark + '}}', value)
-    full, split, files = [], [], {}
+    full, split = [], []
+    files = {china.LIST: china.download() if refresh_china else china.snapshot()}
     seen = {'DOMAIN': set(), 'DOMAIN-SUFFIX': set()}
     for chunk in re.split(r'({{[a-z_]+}})', text):
         if not chunk.startswith('{{'):
@@ -85,10 +89,12 @@ def render(build_time):
     return render_release(build_time)[0]
 
 
-def build(build_time):
-    full, split, files = render_release(build_time)
-    previous = {path: path.read_text(encoding='utf-8') for path in (PROFILE, SPLIT, *SETS) if path.exists()}
+def build(build_time, *, refresh_china=False):
+    full, split, files = render_release(build_time, refresh_china=refresh_china)
+    previous = {path: path.read_bytes().decode('utf-8')
+                for path in (PROFILE, SPLIT, *files, china.BLOB) if path.exists()}
     check_release(full, split, files, previous)
+    files[china.BLOB] = china.blob_id(files[china.LIST].encode('utf-8')) + '\n'
     for path, content in {**files, SPLIT: split, PROFILE: full}.items():
         if previous.get(path) == content:
             continue
@@ -100,4 +106,6 @@ def build(build_time):
 
 
 if __name__ == '__main__':
-    build(timestamp())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--refresh-china', action='store_true', help='verify and refresh ChinaMaxNoIP from GitHub')
+    build(timestamp(), refresh_china=parser.parse_args().refresh_china)

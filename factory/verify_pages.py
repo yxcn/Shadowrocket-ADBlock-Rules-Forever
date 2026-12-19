@@ -5,7 +5,9 @@ import time
 
 import requests
 
-from publications import BASE_URL, PROFILE, QRS, ROOT, SETS, SPLIT, verify
+from publications import BASE_URL, PROFILE, QRS, ROOT, RULE_FILES, SPLIT, verify
+
+PUBLIC_FILES = (PROFILE, SPLIT, *RULE_FILES, *QRS)
 
 
 def check_url(path):
@@ -26,7 +28,7 @@ def verify_pages(wait=0):
     deadline = time.monotonic() + wait
     while True:
         try:
-            for path in (PROFILE, SPLIT, *SETS, *QRS):
+            for path in PUBLIC_FILES:
                 check_url(path)
             return
         except (ValueError, requests.RequestException) as error:

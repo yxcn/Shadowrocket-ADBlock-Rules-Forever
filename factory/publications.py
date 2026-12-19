@@ -4,6 +4,7 @@ import re
 
 from PIL import Image
 
+import china
 from dns_rules import compact, verify_dns
 from rule_io import FACTORY, RESULTANT
 
@@ -23,9 +24,10 @@ SETS = {
     RULES / 'gfw-direct.list': ('gfwlist', 'DIRECT', 1),
     RULES / 'gfw-proxy.list': ('gfwlist', 'PROXY', 3000),
 }
+# Only the four RULE-SETs expand in the full profile. Both profiles share the DOMAIN-SET.
+RULE_FILES = (*SETS, china.LIST)
 GFW_HEADER = '# Official GFWList (exceptions first)'
-CHINA = ('DOMAIN-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/'
-         'master/rule/Shadowrocket/ChinaMaxNoIP/ChinaMaxNoIP_Domain.list,DIRECT')
+CHINA = f'DOMAIN-SET,{BASE_URL}{china.LIST.relative_to(ROOT).as_posix()},DIRECT'
 
 
 def reference(path):
@@ -117,8 +119,11 @@ def check_config(content, rules):
 
 def check_release(full, split, files, previous=None):
     previous = previous or {}
-    check_files(set(files), set(SETS))
+    check_files(set(files), set(RULE_FILES))
     original, local = sections(full), sections(split)
+    old_china = china.domain_count(previous[china.LIST]) if china.LIST in previous else 0
+    china_count = china.domain_count(files[china.LIST])
+    check_size(china.LIST.name, china_count, 100000, old_china)
     for path, parts, floor in ((PROFILE, original, 50000), (SPLIT, local, 500)):
         old = len(sections(previous[path])['[Rule]']) if path in previous else 0
         check_size(path.name, len(parts['[Rule]']), floor, old)
@@ -138,20 +143,23 @@ def check_release(full, split, files, previous=None):
     if local != original:
         raise ValueError('Split profile does not reproduce full configuration in first-match order')
     check_config(full, (RESULTANT / 'gfw.list').read_text(encoding='utf-8'))
+    return china_count
 
 
 def verify():
     check_files(set(ROOT.rglob('*.conf')), {PROFILE, SPLIT})
     check_files(set((ROOT / 'figure').glob('*.png')), set(QRS))
-    check_files(set(RULES.glob('*.list')), set(SETS))
+    check_files(set(RULES.glob('*.list')), set(RULE_FILES))
     full, split = (path.read_text(encoding='utf-8') for path in (PROFILE, SPLIT))
     files = {path: path.read_text(encoding='utf-8') for path in SETS}
-    check_release(full, split, files)
+    files[china.LIST] = china.snapshot()
+    china_count = check_release(full, split, files)
     for path in QRS:
         with Image.open(path, formats=['PNG']) as image:
             image.verify()
     counts = {PROFILE: len(sections(full)['[Rule]']), SPLIT: len(sections(split)['[Rule]'])}
-    counts.update({path: len(content.splitlines()) for path, content in files.items()})
+    counts.update({path: len(files[path].splitlines()) for path in SETS})
+    counts[china.LIST] = china_count
     for path, count in counts.items():
         print(f'{path.name}: {count} rules')
 

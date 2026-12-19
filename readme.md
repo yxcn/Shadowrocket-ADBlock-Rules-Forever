@@ -23,7 +23,7 @@
 - 自动转换最新版本的 `EasyList`, `EasyList China`, `Peter Lowe 广告和隐私跟踪域名`，`乘风规则` 为 SR 规则，全面去除广告且去除重复；
 - 包括自定义的广告过滤规则，针对 iOS 端的网页广告、App 广告和视频广告；
 - `apple.cn`、`apple.com.cn` 和 `icloud.com.cn` 优先直连，其他 Apple 服务按 Plus 规则分流。
-- 分离版让主配置保存在本地，广告和 GFWList 通过远程规则集更新。
+- 分离版让主配置保存在本地，广告、GFWList 和 ChinaMaxNoIP 通过本项目的远程名单更新。
 - **所有发布的规则都会在每天北京时间 07:00 触发构建，验证通过后发布**
 
 
@@ -36,13 +36,15 @@ DNS Plus 每天同步官方 GFWList，在宽泛直连规则之前匹配。上游
 | [分离版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns_split.conf) · [二维码](figure/sr_cnip_ad_plus_dns_split.png) | 日常使用，保留手工规则、AI 分组及 DNS 设置 | 4 份广告和 GFWList 名单，加上 ChinaMaxNoIP，共 5 份 |
 | [完整版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns.conf) · [二维码](figure/sr_cnip_ad_plus_dns.png) | 沿用原地址，或作为本地回退副本 | 内嵌广告和 GFWList，仅 ChinaMaxNoIP 远程更新 |
 
-两版由同一套模板和名单生成。每次发布前都将分离版展开，核对规则内容、顺序和策略。两版均已集成国内直连 DNS。使用其他配置时可参考[国内服务 DNS 模块](IOS%20Shadowrocket%20Config/国内服务DNS模块.md)。
+两版由同一套模板和名单生成。每次发布前都将分离版的四份 `RULE-SET` 展开，核对规则内容、顺序和策略。两版共用 [ChinaMaxNoIP 域名集](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/rules/china-max-no-ip.list)，由本项目按 [blackmatrix7 原文](https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Shadowrocket/ChinaMaxNoIP)校验后原样发布，保留[上游许可](rules/china-max-no-ip.LICENSE.txt)。两版均已集成国内直连 DNS。使用其他配置时可参考[国内服务 DNS 模块](IOS%20Shadowrocket%20Config/国内服务DNS模块.md)。
+
+**旧版迁移**　如果配置中的 ChinaMaxNoIP 仍指向 `raw.githubusercontent.com`，请按下方步骤另存新版。只刷新远程名单不会更换主配置里的地址。新版分离版的五份名单都来自本项目的 Pages。上游下载或[构建校验](factory/README.md#验证构建与发布)失败时，本轮自动发布中止，原版本继续可用。
 
 ## 规则使用方法
 
 1. 保留一份已验证可用的完整版。在「配置」点右上角加号下载分离版，或扫描对应的二维码。请用独立文件名，避免覆盖当前配置。
 2. 打开新文件的「纯文本编辑」。通过 URL 下载时，客户端可能写入 `update-url`。删除该行并保存，确认文件菜单中已无「更新」选项。每份需保留的本地副本都要单独检查。
-3. 编译配置，检查「规则集 URL」已加载 5/5、规则及 AI 组均非空。为 AI 组选择已导入的节点，用「测试规则」确认常用域名分流。通过后再选「使用配置」，全局路由选择「配置」。
+3. 编译配置，检查「规则集 URL」已加载 5/5、规则及 AI 组均非空。为 AI 组选择已导入的节点，通过后再选「使用配置」，全局路由选择「配置」。用「测试规则」确认常用域名分流，重连后查看最新日志以核实实际加载的名单和出口。只看 5/5 无法确认每条规则都已生效。
 4. 若规则数为 0、名单下载失败或分流异常，立即切回已验证的本地完整版。重新下载到另一文件排查，保留问题文件。完整版正常时应有数万条规则，分离版只有数百条本地规则和引用。
 
 ## 如何自动更新

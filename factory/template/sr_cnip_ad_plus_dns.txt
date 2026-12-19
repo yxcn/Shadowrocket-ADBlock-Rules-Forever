@@ -90,8 +90,8 @@ DOMAIN,journals.sagepub.com,PROXY
 DOMAIN,metatrader5.com,PROXY
 DOMAIN,www.metatrader4.com,PROXY
 
-# 社区域名集由上游维护；更新配置时同时检查远程规则集更新
-DOMAIN-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/ChinaMaxNoIP/ChinaMaxNoIP_Domain.list,DIRECT
+# ChinaMaxNoIP 由 blackmatrix7 维护，本项目校验后原样发布
+{{china}}
 DOMAIN-SUFFIX,cn,DIRECT
 
 GEOIP,CN,DIRECT

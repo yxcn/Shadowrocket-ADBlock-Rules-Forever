@@ -1,6 +1,6 @@
 # 规则文件开发说明
 
-同一套模板生成 `sr_cnip_ad_plus_dns.conf` 和 `sr_cnip_ad_plus_dns_split.conf`。前者内嵌下载名单，后者在原位置引用以下文件，策略由主配置指定。两版都继续引用上游 ChinaMaxNoIP 域名集。
+同一套模板生成 `sr_cnip_ad_plus_dns.conf` 和 `sr_cnip_ad_plus_dns_split.conf`。完整版内嵌前四份名单，分离版在原位置用 `RULE-SET` 引用它们。两版都用 `DOMAIN-SET` 引用第五份。五份文件均由本项目的 Pages 发布，策略由主配置指定。
 
 | 文件 | 策略 | 顺序 |
 | --- | --- | --- |
@@ -8,12 +8,13 @@
 | `rules/ad-ip.list` | REJECT | 手工代理网段和手工广告网段之后 |
 | `rules/gfw-direct.list` | DIRECT | GFWList 的直连例外优先 |
 | `rules/gfw-proxy.list` | PROXY | GFWList 的其他条目，先于国内直连 |
+| `rules/china-max-no-ip.list` | DIRECT | GFWList 之后，`.cn`、GEOIP 和 FINAL 之前 |
 
 `build_confs.py` 在同一个去重过程中保留手工条目和下载来源的边界。TikTok 的接口和视频域名随本地主配置保留。分离版不写每日时间戳，单纯刷新名单时无需重新下载主配置。
 
 ## 验证构建与发布
 
-在 `factory/` 执行 `python3 -B -m unittest discover` 可离线核对规则、异常输入、发布校验和两版成品。重建测试沿用完整版的时间戳，逐字节对照两个配置及四份规则集。默认使用仓库内的文件。也可以在仓库外按原目录结构保存这六个文件，保持 `resultant/` 和手工名单不变后指定对照目录。
+在 `factory/` 执行 `python3 -B -m unittest discover` 可离线核对规则、异常输入、发布校验和两版成品。重建测试沿用完整版的时间戳，逐字节对照两个配置及五份名单。默认使用仓库内的文件。也可以在仓库外按原目录结构保存这七个文件，保持 `resultant/` 和手工名单不变后指定对照目录。
 
 ```bash
 SR_BASELINE=/path/to/previous-release python3 -B -m unittest test_rebuild
@@ -21,10 +22,16 @@ SR_BASELINE=/path/to/previous-release python3 -B -m unittest test_rebuild
 
 日常更新运行 `./auto_build.sh`，不要设置 `SR_BASELINE`。脚本先做离线测试，再下载名单、生成配置，运行重建和异常测试，最后生成二维码并校验发布文件。
 
-- 生成前检查关键区段、AI、DNS、直连与最终兜底。完整版至少 50,000 条，分离版至少 500 条，广告域名至少 45,000 条，GFW 代理至少 3,000 条。广告 IP 和 GFW 直连名单均须非空。任一文件的规则数相对工作区原成品减少超过 20% 时中止，请先核实上游变化。
-- 按规则集的声明位置和策略展开分离版，和完整版逐条比对，并检查关键域名的第一条命中。通过后再写入目标文件。两份配置均不写入 `update-url`，客户端通过链接导入后仍须检查。
-- Pages 直接读取 `build` 分支，手工推送前应在本地完成校验。工作流在部署后运行 `python3 factory/verify_pages.py --wait 780`。两份配置、四份规则集和两个二维码均须在原地址返回 HTTP 200 且 SHA-256 与构建结果一致。此检查不覆盖外部 ChinaMaxNoIP 服务。
-- 验证通过后，Actions 将这八份文件保留 30 天。线上校验失败会标红本次运行，无法撤回已经下发的文件。可从最近一次成功构建的制品或对应 Git 提交恢复，先在本地用已验证的完整版维持分流。回退分离版时还需核对远程规则集的版本。
+- 生成前检查关键区段、AI、DNS、直连与最终兜底。完整版至少 50,000 条，分离版至少 500 条，广告域名至少 45,000 条，GFW 代理至少 3,000 条，ChinaMaxNoIP 至少 100,000 条。广告 IP 和 GFW 直连名单均须非空。任一文件的规则数相对工作区原成品减少超过 20% 时中止，请先核实上游变化。
+- 按声明位置和策略展开四份 `RULE-SET`，和完整版逐条比对，检查两版的 `DOMAIN-SET` 地址、位置、策略及关键域名的第一条命中。通过后再写入目标文件。两份配置均不写入 `update-url`，客户端通过链接导入后仍须检查。
+- Pages 直接读取 `build` 分支，手工推送前应在本地完成校验。工作流在部署后运行 `python3 factory/verify_pages.py --wait 780`。两份配置、五份名单和两个二维码均须在原地址返回 HTTP 200 且 SHA-256 与构建结果一致。
+- 验证通过后，Actions 将这九份文件连同 ChinaMaxNoIP 的上游版本标识及许可文本保留 30 天。线上校验失败会标红本次运行，无法撤回已经下发的文件。可从最近一次成功构建的制品或对应 Git 提交恢复，先在本地用已验证的完整版维持分流。回退时还需核对远程名单的版本。
+
+## ChinaMaxNoIP 来源与校验
+
+`index.sh.bat` 调用 `python3 build_confs.py --refresh-china`。构建时先从 GitHub 读取 [blackmatrix7 的原始域名文件](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Shadowrocket/ChinaMaxNoIP/ChinaMaxNoIP_Domain.list)的路径、字节数和 Git 对象 ID，再下载原文并核对。保留上游署名、注释、原顺序和前导点，另附[上游许可文本](../rules/china-max-no-ip.LICENSE.txt)。不合并配套的普通规则文件。
+
+表头的 `TOTAL` 包含其他类型的规则。校验按正文统计精确域名和带前导点的后缀，核对 `DOMAIN` 精确域名数，拒绝重复、非法域名及夹带的策略。无参数运行 `build_confs.py` 时只用本地文件，按 `resultant/china-max-no-ip.git-blob` 核对原文。下载失败或校验不通过会中止本轮自动发布，线上保留上一版。客户端能否取到该版本还取决于手机网络和缓存。
 
 ## 手工配置的文件
 

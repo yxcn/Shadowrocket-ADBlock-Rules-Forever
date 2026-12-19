@@ -6,7 +6,7 @@ import re
 import unittest
 
 from build_confs import render_release, rule
-from publications import CONFIG_NAMES, PROFILE, ROOT, SPLIT
+from publications import CONFIG_NAMES, PROFILE, ROOT, RULE_FILES, SPLIT
 
 
 class RebuildTests(unittest.TestCase):
@@ -17,6 +17,7 @@ class RebuildTests(unittest.TestCase):
         stamp = re.search(rb'^# build time: UTC ([0-9-]+ [0-9:]+)$', original, re.M)
         self.assertIsNotNone(stamp, 'Missing build time')
         full, split, files = render_release(stamp[1].decode('ascii'))
+        self.assertEqual(set(files), set(RULE_FILES))
         for path, content in {PROFILE: full, SPLIT: split, **files}.items():
             relative = path.relative_to(ROOT)
             with self.subTest(path=relative):

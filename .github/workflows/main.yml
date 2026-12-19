@@ -58,5 +58,7 @@ jobs:
             sr_cnip_ad_plus_dns.conf
             sr_cnip_ad_plus_dns_split.conf
             rules/*.list
+            rules/china-max-no-ip.LICENSE.txt
+            factory/resultant/china-max-no-ip.git-blob
             figure/*.png
 
