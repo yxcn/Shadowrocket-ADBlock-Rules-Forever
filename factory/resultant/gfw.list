@@ -1,6 +1,5 @@
 URL-REGEX,^https?:\/\/(?=.*?(2x3|ni5|j5o))[a-z0-9.-]+\.xn--ngstr-lra8j\.com$,DIRECT
 DOMAIN-SUFFIX,www.gov.tw,DIRECT
-URL-REGEX,^[a-zA-Z][a-zA-Z0-9+.-]*://(?:[a-zA-Z0-9-]+\.)*[a-zA-Z0-9.-]*\.tokenplus\.app(?=[:/?\x23]|$),DIRECT
 DOMAIN-SUFFIX,firebase-settings.crashlytics.com,DIRECT
 DOMAIN-SUFFIX,www.typepad.com,DIRECT
 DOMAIN-SUFFIX,static.typepad.com,DIRECT
@@ -1967,6 +1966,7 @@ DOMAIN-SUFFIX,dwnews.com,PROXY
 DOMAIN-SUFFIX,dwnews.net,PROXY
 DOMAIN-SUFFIX,dynawebinc.com,PROXY
 DOMAIN-SUFFIX,dysfz.cc,PROXY
+DOMAIN-SUFFIX,ehgt.org,PROXY
 DOMAIN-SUFFIX,e-info.org.tw,PROXY
 DOMAIN-SUFFIX,movie.eroterest.net,PROXY
 DOMAIN-SUFFIX,edigest.hk,PROXY
@@ -2481,6 +2481,7 @@ DOMAIN-SUFFIX,hxwk.org,PROXY
 DOMAIN-SUFFIX,hyperrate.com,PROXY
 DOMAIN-SUFFIX,hypothes.is,PROXY
 DOMAIN-SUFFIX,ebook.hyread.com.tw,PROXY
+DOMAIN-SUFFIX,itsacg.com,PROXY
 DOMAIN-SUFFIX,ipac.global,PROXY
 DOMAIN-SUFFIX,infosec.exchange,PROXY
 DOMAIN-SUFFIX,investing.com,PROXY
@@ -2976,6 +2977,7 @@ DOMAIN-SUFFIX,mymoe.moe,PROXY
 DOMAIN-SUFFIX,myparagliding.com,PROXY
 DOMAIN-SUFFIX,mypopescu.com,PROXY
 DOMAIN-SUFFIX,myspacecdn.com,PROXY
+DOMAIN-SUFFIX,nhentai.com,PROXY
 DOMAIN-SUFFIX,nextapple.com,PROXY
 DOMAIN-SUFFIX,njavtv.com,PROXY
 DOMAIN-SUFFIX,njav.tv,PROXY
