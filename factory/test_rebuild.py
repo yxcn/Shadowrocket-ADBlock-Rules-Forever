@@ -11,7 +11,8 @@ from publications import BUILD_FILES, CONFIG_NAMES, PROFILE, ROOT, SPLIT
 
 class RebuildTests(unittest.TestCase):
     def test_dns_plus_byte_for_byte(self):
-        self.assertEqual(CONFIG_NAMES, ('sr_cnip_ad_plus_dns', 'sr_cnip_ad_plus_dns_split'))
+        self.assertEqual(CONFIG_NAMES, ('sr_cnip_ad_plus_dns', 'sr_cnip_ad_plus_dns_split',
+                                        'sr_cnip_ad_plus_dns_mobile', 'sr_cnip_ad_plus_dns_offline'))
         baseline = Path(os.environ.get('SR_BASELINE', ROOT))
         original = (baseline / PROFILE.name).read_bytes()
         stamp = re.search(rb'^# build time: UTC ([0-9-]+ [0-9:]+)$', original, re.M)

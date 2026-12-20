@@ -6,16 +6,17 @@ import re
 from PIL import Image
 
 import china
+import mobile
 from dns_rules import compact, verify_dns
-from rule_io import FACTORY, RESULTANT
+from rule_io import BASE_URL, FACTORY, RESULTANT, check_size
 
 ROOT = FACTORY.parent
-BASE_URL = 'https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/'
 # Release tooling reads the literal manifest without importing this module.
-CONFIG_NAMES = ('sr_cnip_ad_plus_dns', 'sr_cnip_ad_plus_dns_split')
-DNS_NAME, SPLIT_NAME = CONFIG_NAMES
-PROFILE = ROOT / f'{DNS_NAME}.conf'
-SPLIT = ROOT / f'{SPLIT_NAME}.conf'
+CONFIG_NAMES = ('sr_cnip_ad_plus_dns', 'sr_cnip_ad_plus_dns_split',
+                'sr_cnip_ad_plus_dns_mobile', 'sr_cnip_ad_plus_dns_offline')
+DNS_NAME = CONFIG_NAMES[0]
+PROFILES = tuple(ROOT / f'{name}.conf' for name in CONFIG_NAMES)
+PROFILE, SPLIT, MOBILE, OFFLINE = PROFILES
 QRS = {ROOT / 'figure' / f'{name}.png': ROOT / f'{name}.conf' for name in CONFIG_NAMES}
 RULES = ROOT / 'rules'
 # Source placeholder, original policy spelling, minimum number of rules.
@@ -27,8 +28,8 @@ SETS = {
 }
 # Only the four RULE-SETs expand in the full profile. Both profiles share the DOMAIN-SET.
 RULE_FILES = (*SETS, china.PLUS)
-PUBLISHED_LISTS = (*RULE_FILES, china.LIST)  # Preserve the original address for existing profiles.
-BUILD_FILES = (*PUBLISHED_LISTS, china.SUPPLEMENT)
+PUBLISHED_LISTS = (*RULE_FILES, china.LIST, *mobile.LISTS)
+BUILD_FILES = (*PUBLISHED_LISTS, china.SUPPLEMENT, MOBILE, OFFLINE)
 GFW_HEADER = '# Official GFWList (exceptions first)'
 CHINA = f'DOMAIN-SET,{BASE_URL}{china.PLUS.relative_to(ROOT).as_posix()},DIRECT'
 LEGACY_CHINA = CHINA.replace(china.PLUS.name, china.LIST.name)
@@ -43,7 +44,7 @@ def check_files(actual, expected):
         raise ValueError(f'Missing: {sorted(expected - actual)}, unexpected: {sorted(actual - expected)}')
 
 
-def sections(text):
+def sections(text, *, china_ref=CHINA):
     if '{{' in text or '\x00' in text:
         raise ValueError('Unresolved placeholder or invalid configuration')
     parts = {}
@@ -75,15 +76,13 @@ def sections(text):
     if parts['[Proxy Group]'] != ['AI = select,policy-regex-filter=^(residen-|Band|US-Band)']:
         raise ValueError('Missing or modified public AI group')
     rows = parts['[Rule]']
-    if rows[-4:] != [CHINA, 'DOMAIN-SUFFIX,cn,DIRECT', 'GEOIP,CN,DIRECT', 'FINAL,proxy'] or any(
-            line.upper().startswith(('FINAL,', 'DOMAIN-SET,')) for line in rows[:-4]):
+    tail = ([china_ref] if china_ref else []) + ['DOMAIN-SUFFIX,cn,DIRECT', 'GEOIP,CN,DIRECT', 'FINAL,proxy']
+    if rows[-len(tail):] != tail or any(
+            line.upper().startswith(('FINAL,', 'DOMAIN-SET,')) for line in rows[:-len(tail)]):
         raise ValueError('Invalid direct/proxy fallback order')
+    if china_ref is None and any(row.upper().startswith('RULE-SET,') for row in rows):
+        raise ValueError('Offline configuration references a rule set')
     return parts
-
-
-def check_size(name, size, floor, previous=0):
-    if size < floor or size * 5 < previous * 4:
-        raise ValueError(f'{name}: {size} rules, minimum {floor}, previous {previous}')
 
 
 def set_rows(path, text, previous=0):
@@ -160,15 +159,21 @@ def check_release(full, split, files, previous=None):
         raise ValueError('Split profile does not reproduce full configuration in first-match order')
     check_config(full, (RESULTANT / 'gfw.list').read_text(encoding='utf-8'))
     china.verify_routes(full, files[china.PLUS])
+    current = sections(files[MOBILE], china_ref=mobile.CHINA)
+    backup = sections(files[OFFLINE], china_ref=None)
+    mobile.check(original, current, backup, files, files[china.PLUS], previous)
+    if OFFLINE in previous:
+        before = sections(previous[OFFLINE], china_ref=None)
+        check_size(OFFLINE.name, len(backup['[Rule]']), 150000, len(before['[Rule]']))
     return china_count, plus_count
 
 
 def verify():
-    check_files(set(ROOT.rglob('*.conf')), {PROFILE, SPLIT})
+    check_files(set(ROOT.rglob('*.conf')), set(PROFILES))
     check_files(set((ROOT / 'figure').glob('*.png')), set(QRS))
-    check_files(set(RULES.glob('*.list')), set(PUBLISHED_LISTS))
+    check_files(set(RULES.rglob('*.list')), set(PUBLISHED_LISTS))
     full, split = (path.read_text(encoding='utf-8') for path in (PROFILE, SPLIT))
-    files = {path: path.read_bytes().decode('utf-8') for path in RULE_FILES}
+    files = {path: path.read_bytes().decode('utf-8') for path in (*RULE_FILES, *mobile.LISTS, MOBILE, OFFLINE)}
     files[china.LIST], files[china.SUPPLEMENT] = china.inputs(False)
     china_count, plus_count = check_release(full, split, files)
     for path in QRS:
@@ -178,8 +183,12 @@ def verify():
     counts.update({path: len(files[path].splitlines()) for path in SETS})
     counts[china.LIST] = china_count
     counts[china.PLUS] = plus_count
+    counts[MOBILE] = len(sections(files[MOBILE], china_ref=mobile.CHINA)['[Rule]'])
+    counts[OFFLINE] = len(sections(files[OFFLINE], china_ref=None)['[Rule]'])
+    counts.update({path: len(files[path].splitlines()) for path in mobile.SETS})
+    counts[mobile.CHINA_FILE] = plus_count
     for path, count in counts.items():
-        print(f'{path.name}: {count} rules')
+        print(f'{path.relative_to(ROOT)}: {count} rules')
 
 
 if __name__ == '__main__':

@@ -4,6 +4,12 @@ import time
 
 FACTORY = Path(__file__).resolve().parent
 RESULTANT = FACTORY / 'resultant'
+BASE_URL = 'https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/'
+
+
+def check_size(name, size, floor, previous=0):
+    if size < floor or size * 5 < previous * 4:
+        raise ValueError(f'{name}: {size} rules, minimum {floor}, previous {previous}')
 
 
 def timestamp():

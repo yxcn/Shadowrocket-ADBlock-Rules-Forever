@@ -5,9 +5,9 @@ import time
 
 import requests
 
-from publications import BASE_URL, PROFILE, PUBLISHED_LISTS, QRS, ROOT, SPLIT, verify
+from publications import BASE_URL, PROFILES, PUBLISHED_LISTS, QRS, ROOT, verify
 
-PUBLIC_FILES = (PROFILE, SPLIT, *PUBLISHED_LISTS, *QRS)
+PUBLIC_FILES = (*PROFILES, *PUBLISHED_LISTS, *QRS)
 
 
 def check_url(path):

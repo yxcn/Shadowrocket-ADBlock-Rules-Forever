@@ -14,7 +14,7 @@
 
 ------------------------------------------------------
 
-[Shadowrocket](https://liguangming.com/Shadowrocket) 的 **DNS Plus** 提供分离版与完整版。它按域名和 IP 分流，支持广告过滤、国内直连 DNS 和独立的 AI 代理组。配置不包含代理节点，使用前请自行导入节点。
+[Shadowrocket](https://liguangming.com/Shadowrocket) 的 **DNS Plus** 提供移动版、离线应急版、分离版与完整版。它按域名和 IP 分流，支持广告过滤、国内直连 DNS 和独立的 AI 代理组。配置不包含代理节点，使用前请自行导入节点。
 
 **正在使用手机浏览本页面的用户 [请点击这里](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/) ，查看完整的说明文档。**
 
@@ -23,7 +23,7 @@
 - 自动转换最新版本的 `EasyList`, `EasyList China`, `Peter Lowe 广告和隐私跟踪域名`，`乘风规则` 为 SR 规则，全面去除广告且去除重复；
 - 包括自定义的广告过滤规则，针对 iOS 端的网页广告、App 广告和视频广告；
 - `apple.cn`、`apple.com.cn` 和 `icloud.com.cn` 优先直连，其他 Apple 服务按 Plus 规则分流。
-- 分离版让主配置保存在本地，广告、GFWList 和 ChinaMaxNoIP Plus 通过本项目的远程名单更新。
+- 移动版保留本地配置，自动刷新手工分流、广告、GFWList 和国内域名等九份名单。离线应急版内嵌同一批规则。
 - **所有发布的规则都会在每天北京时间 07:00 触发构建，验证通过后发布**
 
 
@@ -33,27 +33,32 @@ DNS Plus 每天同步官方 GFWList，在宽泛直连规则之前匹配。上游
 
 | 版本 | 适用场景 | 远程规则集 |
 | --- | --- | --- |
-| [分离版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns_split.conf) · [二维码](figure/sr_cnip_ad_plus_dns_split.png) | 日常使用，保留手工规则、AI 分组及 DNS 设置 | 4 份广告和 GFWList 名单，加上 ChinaMaxNoIP Plus，共 5 份 |
+| [移动版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns_mobile.conf) · [二维码](figure/sr_cnip_ad_plus_dns_mobile.png) | 日常使用，65 条本地规则中含 18 条核心兜底和 9 条引用 | 8 份规则集和 1 份国内域名集，使用 `rules/v2/` |
+| [离线应急版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns_offline.conf) · [二维码](figure/sr_cnip_ad_plus_dns_offline.png) | 独立保存，名单失效或无法下载时切换 | 0 份，所有分流规则内嵌 |
+| [分离版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns_split.conf) · [二维码](figure/sr_cnip_ad_plus_dns_split.png) | 兼容原有用户，手工规则内嵌 | 4 份广告和 GFWList 名单，加上 ChinaMaxNoIP Plus，共 5 份 |
 | [完整版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns.conf) · [二维码](figure/sr_cnip_ad_plus_dns.png) | 沿用原地址，或作为本地回退副本 | 内嵌广告和 GFWList，仅 ChinaMaxNoIP Plus 远程更新 |
 
-两版共用 [ChinaMaxNoIP Plus 国内域名集](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/rules/china-max-no-ip-plus.list)。它保留 [blackmatrix7 原始域名集](https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Shadowrocket/ChinaMaxNoIP)的精确域名和后缀，并从 [MetaCubeX GeoSite CN](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/cn.list) 补入配套规则所覆盖的具体后缀。例如，百度首页、网盘和地图可按 `baidu.com` 直连。关键词和 User-Agent 不作为直连规则下发。广告拦截、AI、手工代理和 GFWList 仍优先匹配。上游许可见 [ChinaMaxNoIP](rules/china-max-no-ip.LICENSE.txt) 和 [MetaCubeX](rules/geosite-cn.LICENSE.txt)。
+四版采用同一份 [ChinaMaxNoIP Plus 国内域名集](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/rules/china-max-no-ip-plus.list)。它保留 [blackmatrix7 原始域名集](https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Shadowrocket/ChinaMaxNoIP)的精确域名和后缀，并从 [MetaCubeX GeoSite CN](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/cn.list) 补入配套规则所覆盖的具体后缀。例如，百度首页、网盘和地图可按 `baidu.com` 直连。关键词和 User-Agent 不作为直连规则下发。广告拦截、AI、手工代理和 GFWList 仍优先匹配。上游许可见 [ChinaMaxNoIP](rules/china-max-no-ip.LICENSE.txt) 和 [MetaCubeX](rules/geosite-cn.LICENSE.txt)。
 
 百度移动页的三台缩略图主机 `t10.baidu.com`、`t11.baidu.com` 和 `t12.baidu.com` 按完整主机名直连。它们的下级域名仍被拦截。同一主机提供的推广图也可能显示。这三条例外写在主配置中，旧版用户需要另存新版才能生效。
 
-**旧版迁移**　如果配置仍引用 `raw.githubusercontent.com` 或 [原版 china-max-no-ip.list](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/rules/china-max-no-ip.list)，请按下方步骤另存新版。原地址继续提供原始名单。只刷新名单不会更换地址。新版分离版仍加载 5 份名单，迁移一次后即可单独刷新名单。上游下载或[构建校验](factory/README.md#验证构建与发布)失败时，本轮自动发布中止，原版本继续可用。
+**旧版迁移**　旧版主配置和名单地址保留。首次迁移需要另存移动版，仅刷新旧名单无法增加新的引用。移动版将百度图片精确例外、AI 域名、海外产品、手工代理及手工广告纳入每日构建。远程规则在主配置内按指定位置匹配，广告域名优先于 TikTok 通用代理。
 
 ## 规则使用方法
 
-1. 保留一份已验证可用的完整版。在「配置」点右上角加号下载分离版，或扫描对应的二维码。请用独立文件名，避免覆盖当前配置。
-2. 打开新文件的「纯文本编辑」。通过 URL 下载时，客户端可能写入 `update-url`。删除该行并保存，确认文件菜单中已无「更新」选项。每份需保留的本地副本都要单独检查。
-3. 编译配置，检查「规则集 URL」已加载 5/5、规则及 AI 组均非空。为 AI 组选择已导入的节点，通过后再选「使用配置」，全局路由选择「配置」。用「测试规则」确认常用域名分流，重连后查看最新日志以核实实际加载的名单和出口。只看 5/5 无法确认每条规则都已生效。
-4. 若规则数为 0、名单下载失败或分流异常，立即切回已验证的本地完整版。重新下载到另一文件排查，保留问题文件。完整版正常时应有数万条规则，分离版只有数百条本地规则和引用。
+1. 保留当前可用配置。分别下载移动版与离线应急版，在「配置」中另存为两个独立文件。
+2. 通过 URL 导入后在「纯文本编辑」检查两份文件，删除客户端可能补写的 `update-url`，保存后确认文件菜单中不再显示「更新」。分别给 AI 组选择已导入的节点。公开版本不保存用户的选择。
+3. 先编译并验证应急版。它没有远程规则引用，仍需已有节点和网络才能访问网站。应急版是构建时的快照，需另存新版才能更新。独立模块、节点订阅和 DNS 不包含在离线名单保证内。
+4. 编译移动版，确认「规则集 URL」显示 9/9。全局路由选择「配置」。核对 `api.openai.com` 走 AI，`api-h2.tiktokv.com` 走首页代理，`ads.tiktok.com` 被拒绝，`t10.baidu.com` 直连，`sub.t10.baidu.com` 被拒绝。重新连接后查看日志确认生效。
+5. 如果编译失败、名单持续缺失、规则数变为零或实际分流异常，切回已经验证的应急版或旧配置。下载成功并不保证已重新编译，也不能假定更新失败时总能使用之前的缓存。
+
+移动版紧跟在对应引用后保留 3 条百度图片、8 条 AI 和 7 条 TikTok 规则。只要本地规则仍在工作，这些域名在名单缺失时仍有明确策略。其他名单失效可能影响广告拦截和国内分流。新增远程域名可经名单下发，撤销或改动这 18 条本地兜底、调整优先级或变更引用地址则需要更换主配置。
 
 ## 如何自动更新
 
 在 iOS 允许后台 App 刷新，在 Shadowrocket 的「设置 → 配置」开启自动后台更新。按[客户端使用指南](https://github.com/LOWERTOP/Shadowrocket/blob/main/README.md#自动更新)，当前本地配置没有 `update-url` 时会刷新其远程资源。可用「编译配置」手动检查。模块、节点订阅各自更新。
 
-不要再用定时快捷指令覆盖本地配置。北京时间 07:00 是计划触发时间，构建、部署和缓存刷新均可能延后。主配置中的 DNS、AI 筛选条件或手工规则有变化时，请另存新版本，验证后切换。保留更新地址会允许整份文件被替换。
+不要再用定时快捷指令覆盖本地配置。北京时间 07:00 是计划触发时间，构建、部署和缓存刷新均可能延后。主配置中的 DNS、AI 筛选条件或本地兜底有变化时，请另存新版本，验证后切换。保留更新地址会允许整份文件被替换。
 
 如果出现无法正常跳转 Safari 对 google.cn 的请求的情况，请在每次更新后点击规则后方的ℹ️，点击 HTTPS 解密，将 HTTPS 解密关闭，返回，再开启，即可正常跳转。
 
@@ -147,6 +152,8 @@ TikTok 的 `tiktokv.com`、`tiktokv.eu`、`tiktokv.us`、`tiktok.com` 及 `tikto
 为衔接原 Domestic-DNS 覆盖，保留 `tongyi.aliyun.com` 及其子域名、`document-ai-public-prod.oss-cn-beijing.aliyuncs.com` 两项手工直连例外。其他阿里云域名按前置规则及增强名单匹配。使用其他配置时可参考[国内服务 DNS 模块](IOS%20Shadowrocket%20Config/国内服务DNS模块.md)。
 
 在 Shadowrocket 更新并使用本配置，确认远程 Rule Set URL 已更新后，可关闭 `Domestic-DNS` 并重连。保留模块文件可供其他主配置或回退使用。每日构建保留本 DNS 策略；社区域名内容通过规则集 URL 单独拉取，更新节点订阅不等于更新配置或规则集。验证请同时查看 DNS 与实际连接日志，不能仅凭配置名称或规则匹配判断 App 提速。
+
+[移动版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns_mobile.conf) · [二维码](figure/sr_cnip_ad_plus_dns_mobile.png) · [离线应急版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns_offline.conf) · [二维码](figure/sr_cnip_ad_plus_dns_offline.png)
 
 [分离版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns_split.conf) · [完整版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns.conf)
 

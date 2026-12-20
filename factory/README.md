@@ -1,6 +1,6 @@
 # 规则文件开发说明
 
-同一套模板生成 `sr_cnip_ad_plus_dns.conf` 和 `sr_cnip_ad_plus_dns_split.conf`。完整版内嵌前四份名单，分离版在原位置用 `RULE-SET` 引用它们。两版都用 `DOMAIN-SET` 引用第五份。五份文件均由本项目的 Pages 发布，策略由主配置指定。
+同一套模板生成四种配置。原有的两版为 `sr_cnip_ad_plus_dns.conf` 和 `sr_cnip_ad_plus_dns_split.conf`。完整版内嵌前四份名单，分离版在原位置用 `RULE-SET` 引用它们。两版都用 `DOMAIN-SET` 引用第五份。五份文件均由本项目的 Pages 发布，策略由主配置指定。
 
 | 文件 | 策略 | 顺序 |
 | --- | --- | --- |
@@ -12,9 +12,29 @@
 
 `build_confs.py` 在同一个去重过程中保留手工条目和下载来源的边界。TikTok 的接口和视频域名随本地主配置保留。分离版不写每日时间戳，单纯刷新名单时无需重新下载主配置。
 
+## 移动版与离线应急版
+
+`mobile.py` 从已去重的完整版依次提取相邻的同策略规则，不把隔着其他策略的条目合并。移动版 `sr_cnip_ad_plus_dns_mobile.conf` 在对应位置保留 9 条引用、18 条核心规则与 38 条其他本地规则。无需改变兼容版及其下载地址。
+
+| `rules/v2/` 下的文件 | 策略 | 规则来源 |
+| --- | --- | --- |
+| `priority-direct.list` | DIRECT | 模板中的精确图片例外，优先于广告拦截 |
+| `ai.list` | AI | `manual_ai.txt` |
+| `ad-domains.list` | REJECT | 手工和上游广告域名 |
+| `overseas-apps.list` | PROXY | 模板中的 TikTok、CapCut 和其他海外产品，排在广告域名后 |
+| `manual-proxy.list` | PROXY | 两份手工代理源及 AMP 规则，包括域名、关键词和 IP 段 |
+| `ad-ip.list` | REJECT | 手工及上游广告 IP，保留手工代理网段的优先级 |
+| `gfw-direct.list` | DIRECT | GFWList 例外 |
+| `gfw-proxy.list` | PROXY | GFWList 其余条目及紧随其后的代理例外 |
+| `china-max-no-ip-plus.list` | DIRECT | 与已验证的增强域名集逐字节相同 |
+
+新增域名应编辑原始规则源。移动版从三份名单中提取 `GUARDS` 指定的 3 条百度图片、8 条 AI 和 7 条 TikTok 规则，紧跟对应引用。新增远程条目不改变这些兜底。删除或更改兜底须显式调整校验并重新导入本地配置。改变策略块的顺序或本地规则数量时，构建会停止，需先复核优先级和客户端迁移。
+
+离线应急版 `sr_cnip_ad_plus_dns_offline.conf` 将国内名单的普通主机转为 `DOMAIN`，前导点条目转为 `DOMAIN-SUFFIX`，跳过已被前序规则完全覆盖的域名。它不含远程规则引用。两种新版只在确认前一行已经拒绝同一网络时，才去掉三条带主机位的重复 CIDR。兼容版保留原始拼写。
+
 ## 验证构建与发布
 
-在 `factory/` 执行 `python3 -B -m unittest discover` 可离线核对规则、异常输入、发布校验和两版成品。重建测试沿用完整版的时间戳，逐字节对照两版配置、五份活动名单、原版国内名单和 `factory/resultant/china-supplement.json`。默认使用仓库内的文件。也可在仓库外按原目录结构保存这些文件，用相同构建输入指定对照目录。
+在 `factory/` 执行 `python3 -B -m unittest discover` 可离线核对规则、异常输入、发布校验和四版成品。重建测试沿用完整版的时间戳，逐字节对照四版配置、两组共 14 份活动名单、原版国内名单和 `factory/resultant/china-supplement.json`。默认使用仓库内的文件。也可在仓库外按原目录结构保存这些文件，用相同构建输入指定对照目录。
 
 ```bash
 SR_BASELINE=/path/to/previous-release python3 -B -m unittest test_rebuild
@@ -23,9 +43,10 @@ SR_BASELINE=/path/to/previous-release python3 -B -m unittest test_rebuild
 日常更新运行 `./auto_build.sh`，不要设置 `SR_BASELINE`。脚本先做离线测试，再下载名单、生成配置，运行重建和异常测试，最后生成二维码并校验发布文件。
 
 - 生成前检查关键区段、AI、DNS、直连与最终兜底。完整版至少 50,000 条，分离版至少 500 条，广告域名至少 45,000 条，GFW 代理至少 3,000 条，ChinaMaxNoIP 至少 100,000 条。广告 IP 和 GFW 直连名单均须非空。任一文件的规则数相对工作区原成品减少超过 20% 时中止，请先核实上游变化。
-- 按声明位置和策略展开四份 `RULE-SET`，和完整版逐条比对，检查两版的 `DOMAIN-SET` 地址、位置、策略及关键域名的第一条命中。通过后再写入目标文件。两份配置均不写入 `update-url`，客户端通过链接导入后仍须检查。
-- Pages 直接读取 `build` 分支，手工推送前应在本地完成校验。工作流在部署后运行 `python3 factory/verify_pages.py --wait 780`。两份配置、五份活动名单、一个兼容旧版的原始名单和两个二维码均须在原地址返回 HTTP 200 且 SHA-256 与构建结果一致。
-- 验证通过后，Actions 将这十份文件连同两份版本标识、补全依据和两份上游许可文本保留 30 天。线上校验失败会标红本次运行，无法撤回已经下发的文件。可从最近一次成功构建的制品或对应 Git 提交恢复，先在本地用已验证的完整版维持分流。回退时还需核对远程名单的版本。
+- 按声明位置和策略展开四份 `RULE-SET`，和完整版逐条比对，检查两版的 `DOMAIN-SET` 地址、位置、策略及关键域名的第一条命中。通过后再写入目标文件。四份配置均不写入 `update-url`，客户端通过链接导入后仍须检查。
+- 移动版必须为 65 条。按允许的规则类型、条数及位置校验八份规则集，逐条剔除已核实的冗余兜底后展开，对照规范化的完整版。离线版须与国内名单内嵌结果一致且至少 15 万条。离线测试覆盖 512 种名单缺失组合下的核心域名匹配，无法模拟手机客户端编译失败或缓存被替换。
+- Pages 直接读取 `build` 分支，手工推送前应在本地完成校验。工作流在部署后运行 `python3 factory/verify_pages.py --wait 780`。四份配置、14 份活动名单、一个兼容旧版的原始名单和四个二维码均须在原地址返回 HTTP 200 且 SHA-256 与构建结果一致。
+- 验证通过后，Actions 将这 23 份文件连同两份版本标识、补全依据和两份上游许可文本保留 30 天。线上校验失败会标红本次运行，无法撤回已经下发的文件。可从最近一次成功构建的制品或对应 Git 提交恢复，先在本地用已验证的完整版维持分流。回退时还需核对远程名单的版本。
 
 ## ChinaMaxNoIP 来源与校验
 
@@ -55,7 +76,7 @@ SR_BASELINE=/path/to/previous-release python3 -B -m unittest test_rebuild
 
 **manual_ai.txt**
 
-OpenAI / ChatGPT / Claude 的显式域名列表，由两版配置共用，生成指向 `AI` 手动组的规则。该组在 `template/sr_head_dns.txt` 定义，使用 `policy-regex-filter=^(residen-|Band|US-Band)` 从客户端已导入的节点中筛选成员，只匹配 `residen-`、`Band` 或 `US-Band` 开头的名称，区分大小写。组内不添加 `PROXY` 或其他不匹配的候选，节点由用户手动选择。筛选条件随生成的远程配置发布，客户端更新配置即可获得，无需在手机上编辑正则。
+OpenAI / ChatGPT / Claude 的显式域名列表，由四版配置共用，生成指向 `AI` 手动组的规则。该组在 `template/sr_head_dns.txt` 定义，使用 `policy-regex-filter=^(residen-|Band|US-Band)` 从客户端已导入的节点中筛选成员，只匹配 `residen-`、`Band` 或 `US-Band` 开头的名称，区分大小写。组内不添加 `PROXY` 或其他不匹配的候选，节点由用户手动选择。筛选条件随生成的远程配置发布，客户端更新配置即可获得，无需在手机上编辑正则。
 
 **manual_proxy_plus.txt**
 

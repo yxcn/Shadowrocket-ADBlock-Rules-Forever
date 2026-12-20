@@ -5,8 +5,9 @@ import re
 import tempfile
 
 import china
+import mobile
 from dns_rules import IPV4, compact
-from publications import CHINA, DNS_NAME, PROFILE, SPLIT, SETS, check_release, reference
+from publications import CHINA, DNS_NAME, MOBILE, OFFLINE, PROFILE, SPLIT, SETS, check_release, reference, sections
 from rule_io import FACTORY, RESULTANT, timestamp
 
 # The original matcher tests prefixes, including addresses followed by a mask.
@@ -87,6 +88,8 @@ def render_release(build_time, *, refresh_china=False):
     files[china.LIST] = original
     files[china.SUPPLEMENT] = supplement
     files[china.PLUS] = china.enhance(original, supplement, profile)
+    files[MOBILE], files[OFFLINE], lists = mobile.render(profile, sections(profile)['[Rule]'], files[china.PLUS])
+    files.update(lists)
     return profile, ''.join(split), files
 
 
@@ -104,7 +107,7 @@ def build(build_time, *, refresh_china=False):
     for path, content in {**files, SPLIT: split, PROFILE: full}.items():
         if previous.get(path) == content:
             continue
-        path.parent.mkdir(exist_ok=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile('w', dir=path.parent, encoding='utf-8', delete=False) as pending:
             pending.write(content)
         os.chmod(pending.name, 0o644)

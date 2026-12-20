@@ -180,7 +180,8 @@ class PublicationTests(unittest.TestCase):
     @patch('verify_pages.check_url')
     @patch('verify_pages.time.sleep')
     def test_retry_is_bounded_and_rechecks_release(self, sleep, check, verify):
-        self.assertEqual(len(PUBLIC_FILES), 10)
+        self.assertEqual(len(PUBLIC_FILES), 23)
+        self.assertEqual(len(set(PUBLIC_FILES)), len(PUBLIC_FILES))
         self.assertIn(china.LIST, PUBLIC_FILES)
         self.assertIn(china.PLUS, PUBLIC_FILES)
         check.side_effect = [None, requests.Timeout(), *([None] * len(PUBLIC_FILES))]

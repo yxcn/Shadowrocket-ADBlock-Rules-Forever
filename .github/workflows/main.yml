@@ -57,7 +57,10 @@ jobs:
           path: |
             sr_cnip_ad_plus_dns.conf
             sr_cnip_ad_plus_dns_split.conf
+            sr_cnip_ad_plus_dns_mobile.conf
+            sr_cnip_ad_plus_dns_offline.conf
             rules/*.list
+            rules/v2/*.list
             rules/*.LICENSE.txt
             factory/resultant/china-max-no-ip.git-blob
             factory/resultant/china-supplement.json
