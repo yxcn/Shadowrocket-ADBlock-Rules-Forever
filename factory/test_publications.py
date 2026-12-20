@@ -75,6 +75,21 @@ class PublicationTests(unittest.TestCase):
             with self.subTest(rule=line), self.assertRaises(ValueError):
                 china.verify_routes(line + '\n' + self.full, self.files[china.PLUS])
 
+    def test_baidu_thumbnail_exceptions_are_exact(self):
+        for profile in (self.full, self.split):
+            rules = sections(profile)['[Rule]']
+            for host in ('t10.baidu.com', 't11.baidu.com', 't12.baidu.com'):
+                direct = f'DOMAIN,{host},DIRECT'
+                reject = f'DOMAIN-SUFFIX,{host},Reject'
+                with self.subTest(profile=len(rules), host=host):
+                    self.assertLess(rules.index(direct), rules.index(reject))
+        # A missing exception breaks images. A suffix exception disables blocking below it.
+        for replacement, host in (('', 't10.baidu.com'),
+                                  ('DOMAIN-SUFFIX,t10.baidu.com,DIRECT', 'sub.t10.baidu.com')):
+            broken = self.full.replace('DOMAIN,t10.baidu.com,DIRECT', replacement)
+            with self.subTest(replacement=replacement), self.assertRaisesRegex(ValueError, host):
+                china.verify_routes(broken, self.files[china.PLUS])
+
     def test_intersection_has_separate_limits(self):
         current = json.loads(self.files[china.SUPPLEMENT])
         for previous in (current['matches'] * 2, current['matches'][:len(current['matches']) // 3]):

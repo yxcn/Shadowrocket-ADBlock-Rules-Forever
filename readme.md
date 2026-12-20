@@ -38,6 +38,8 @@ DNS Plus 每天同步官方 GFWList，在宽泛直连规则之前匹配。上游
 
 两版共用 [ChinaMaxNoIP Plus 国内域名集](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/rules/china-max-no-ip-plus.list)。它保留 [blackmatrix7 原始域名集](https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Shadowrocket/ChinaMaxNoIP)的精确域名和后缀，并从 [MetaCubeX GeoSite CN](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/cn.list) 补入配套规则所覆盖的具体后缀。例如，百度首页、网盘和地图可按 `baidu.com` 直连。关键词和 User-Agent 不作为直连规则下发。广告拦截、AI、手工代理和 GFWList 仍优先匹配。上游许可见 [ChinaMaxNoIP](rules/china-max-no-ip.LICENSE.txt) 和 [MetaCubeX](rules/geosite-cn.LICENSE.txt)。
 
+百度移动页的三台缩略图主机 `t10.baidu.com`、`t11.baidu.com` 和 `t12.baidu.com` 按完整主机名直连。它们的下级域名仍被拦截。同一主机提供的推广图也可能显示。这三条例外写在主配置中，旧版用户需要另存新版才能生效。
+
 **旧版迁移**　如果配置仍引用 `raw.githubusercontent.com` 或 [原版 china-max-no-ip.list](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/rules/china-max-no-ip.list)，请按下方步骤另存新版。原地址继续提供原始名单。只刷新名单不会更换地址。新版分离版仍加载 5 份名单，迁移一次后即可单独刷新名单。上游下载或[构建校验](factory/README.md#验证构建与发布)失败时，本轮自动发布中止，原版本继续可用。
 
 ## 规则使用方法

@@ -43,6 +43,8 @@ SR_BASELINE=/path/to/previous-release python3 -B -m unittest test_rebuild
 
 在 `template/sr_cnip_ad_plus_dns.txt` 中按匹配顺序编写完整规则。例如 `DOMAIN,fonts.googleapis.com,DIRECT` 只匹配该主机，应放在覆盖它的宽泛规则之前。
 
+百度移动页使用 `t10.baidu.com`、`t11.baidu.com` 和 `t12.baidu.com` 加载缩略图。模板对这三台主机使用精确的 `DOMAIN` 直连规则，保留 `manual_reject.txt` 中的后缀拦截。发布前按首条命中验证三台主机直连、各自下级域名仍被拒绝，并核对 `hm.baidu.com` 和 `mobads.baidu.com` 的拦截。
+
 **manual_proxy.txt**
 
 列表，手动编写。记录走代理的域名或 IP。

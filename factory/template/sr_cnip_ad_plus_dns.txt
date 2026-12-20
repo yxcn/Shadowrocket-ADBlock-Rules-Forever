@@ -34,6 +34,11 @@ DOMAIN,challenges.cloudflare.com,PROXY
 DOMAIN,accounts.google.com,PROXY
 DOMAIN,login.microsoftonline.com,PROXY
 
+# 百度移动页的缩略图主机。下级域名仍由后面的广告后缀规则拦截。
+DOMAIN,t10.baidu.com,DIRECT
+DOMAIN,t11.baidu.com,DIRECT
+DOMAIN,t12.baidu.com,DIRECT
+
 {{manual_ai}}
 
 # 先拦截具体广告域名，后匹配共享 CDN 和通用代理
