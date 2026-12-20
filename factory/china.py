@@ -224,10 +224,10 @@ def verify_routes(profile, enhanced):
                    't10.baidu.com t11.baidu.com t12.baidu.com '
                    'baidubce.com s.bdstatic.com www.qq.com www.taobao.com www.tmall.com '
                    'g.alicdn.com www.alipay.com www.aliyun.com www.bilibili.com '
-                   'www.iqiyi.com weibo.com www.hnagroup.com'),
+                   'www.iqiyi.com weibo.com www.hnagroup.com www.edrawsoft.com www.pkulaws.com'),
         'PROXY': ('www.baidu.jp www.bilibili.tv officecdn.microsoft.com www.tiktok.com '
-                  'api-h2.tiktokv.com v45.tiktokcdn-us.com'),
-        'AI': 'chatgpt.com api.openai.com openai.com',
+                  'api-h2.tiktokv.com v45.tiktokcdn-us.com v16.tiktokrow-cdn.com aws.amazon.com'),
+        'AI': 'chatgpt.com api.openai.com openai.com chatgpt.livekit.cloud chat.com sora.com',
         'REJECT': ('mobads.baidu.com hm.baidu.com ads.tiktok.com '
                    'sub.t10.baidu.com sub.t11.baidu.com sub.t12.baidu.com'),
         'FALLBACK': 'stripe.com js.stripe.com checkout.stripe.com baidu.example.org baidu.com.example.org',

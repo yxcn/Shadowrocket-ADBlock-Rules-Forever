@@ -1,5 +1,7 @@
 """Behavior and failure boundaries of the local and standalone profiles."""
 from itertools import product
+import json
+from pathlib import Path
 import re
 import unittest
 from unittest.mock import patch
@@ -60,9 +62,9 @@ class MobileTests(unittest.TestCase):
     def test_manifest_and_pinned_exceptions(self):
         self.check()
         rows = self.local['[Rule]']
-        self.assertEqual(len(rows), 65)
+        self.assertEqual(len(rows), 69)
         self.assertEqual(sum(row.startswith(('RULE-SET,', 'DOMAIN-SET,')) for row in rows), 9)
-        self.assertEqual(sum(map(len, mobile.GUARDS.values())), 18)
+        self.assertEqual(sum(map(len, mobile.GUARDS.values())), 22)
         self.assertEqual(len(mobile.LISTS), 9)
         self.assertTrue({MOBILE, OFFLINE, *mobile.LISTS} <= set(PUBLIC_FILES))
         self.assertEqual(self.files[mobile.CHINA_FILE], self.files[china.PLUS])
@@ -75,21 +77,18 @@ class MobileTests(unittest.TestCase):
         self.assertGreater(len(self.offline['[Rule]']), 150000)
 
     def test_core_rules_all_512_combinations_and_offline(self):
-        protected = {
-            'DIRECT': 't10.baidu.com t11.baidu.com t12.baidu.com',
-            'AI': ('api.openai.com chatgpt.com cdn.oaistatic.com files.oaiusercontent.com '
-                   'api.anthropic.com claude.ai claude.com claudeusercontent.com'),
-            'PROXY': ('api-h2.tiktokv.com api.tiktokv.eu api.tiktokv.us www.tiktok.com '
-                      'v45.tiktokcdn.com v45.tiktokcdn-us.com v16.tiktokcdn-eu.com'),
-        }
-        online = {
-            'DIRECT': 'www.baidu.com m.baidu.com pan.baidu.com www.qq.com www.taobao.com',
-            'REJECT': ('sub.t10.baidu.com sub.t11.baidu.com sub.t12.baidu.com hm.baidu.com '
-                       'mobads.baidu.com ads.tiktok.com analytics.tiktok.com'),
-            'PROXY': 'www.capcut.com lv-api.ulikecam.com chat.qwen.ai www.google.com',
-        }
-        core = {host: target for target, hosts in protected.items() for host in hosts.split()}
-        all_cases = {**core, **{host: target for target, hosts in online.items() for host in hosts.split()}}
+        samples = json.loads(Path(__file__).with_name('routing-cases.json').read_text(encoding='utf-8'))
+        core = {host: policy for policy, hosts in samples['guard'].items() for host in hosts}
+        self.assertEqual(len(core), 22)
+        online = {host: policy for policy, hosts in samples['online'].items() for host in hosts}
+        self.assertTrue(core.keys().isdisjoint(online))
+        all_cases = {**core, **online}
+        # Exact thumbnail hosts are exempt. Their children and ad endpoints are still blocked.
+        for host in ('sub.t10.baidu.com', 'sub.t11.baidu.com', 'sub.t12.baidu.com',
+                     'mobads.baidu.com', 'ads.tiktok.com'):
+            all_cases[host] = 'REJECT'
+        for host in ('example.amazonaws.com', 'aws.amazon.com', 'www.amazon.com'):
+            all_cases[host] = 'PROXY'
         for profile in (self.local, self.offline):
             hits = domain_matches(profile['[Rule]'], self.files, all_cases)
             for host, policy in all_cases.items():
@@ -141,8 +140,9 @@ class MobileTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check(previous={ai: content * 2})
         manual = mobile.DIRECTORY / 'manual-proxy.list'
+        self.assertNotIn('DOMAIN-KEYWORD,aws', self.files[manual].splitlines())
         with self.assertRaises(ValueError):
-            self.check(changes={manual: self.files[manual].replace('DOMAIN-KEYWORD,aws', 'DOMAIN-KEYWORD,xyz')})
+            self.check(changes={manual: self.files[manual] + 'DOMAIN-KEYWORD,aws\n'})
 
     def test_extra_core_list_domains_do_not_change_local_profile(self):
         rule = 'DOMAIN-SUFFIX,openai.com,AI'

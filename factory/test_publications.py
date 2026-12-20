@@ -159,9 +159,9 @@ class PublicationTests(unittest.TestCase):
         rules = sections(self.split)['[Rule]']
         first_ad = rules.index(reference(RULES / 'ad-domains.list'))
         for host in ('tiktokv.com', 'tiktokv.eu', 'tiktokv.us', 'tiktok.com',
-                     'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokcdn-eu.com'):
+                     'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokcdn-eu.com', 'tiktokrow-cdn.com'):
             self.assertGreater(rules.index(f'DOMAIN-SUFFIX,{host},PROXY'), first_ad)
-        for domain in ('chatgpt.com', 'openai.com', 'claude.ai'):
+        for domain in ('chatgpt.com', 'openai.com', 'claude.ai', 'chatgpt.livekit.cloud', 'chat.com', 'sora.com'):
             self.assertLess(rules.index(f'DOMAIN-SUFFIX,{domain},AI'), first_ad)
 
     @patch('verify_pages.requests.get')

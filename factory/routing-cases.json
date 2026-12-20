@@ -1,0 +1,82 @@
+{
+  "guard": {
+    "DIRECT": [
+      "t10.baidu.com",
+      "t11.baidu.com",
+      "t12.baidu.com"
+    ],
+    "AI": [
+      "api.openai.com",
+      "chatgpt.com",
+      "cdn.oaistatic.com",
+      "files.oaiusercontent.com",
+      "api.anthropic.com",
+      "claude.ai",
+      "claude.com",
+      "claudeusercontent.com",
+      "chatgpt.livekit.cloud",
+      "chat.com",
+      "sora.com"
+    ],
+    "PROXY": [
+      "api-h2.tiktokv.com",
+      "api.tiktokv.eu",
+      "api.tiktokv.us",
+      "www.tiktok.com",
+      "v45.tiktokcdn.com",
+      "v45.tiktokcdn-us.com",
+      "v16.tiktokcdn-eu.com",
+      "v16.tiktokrow-cdn.com"
+    ]
+  },
+  "online": {
+    "DIRECT": [
+      "www.baidu.com",
+      "m.baidu.com",
+      "pan.baidu.com",
+      "www.qq.com",
+      "www.taobao.com",
+      "www.edrawsoft.com",
+      "www.pkulaws.com",
+      "www.apple.com.cn",
+      "www.icloud.com.cn",
+      "fonts.gstatic.com",
+      "ci.android.com",
+      "crl.pki.goog",
+      "static.typepad.com",
+      "www.gov.tw",
+      "www.typepad.com"
+    ],
+    "PROXY": [
+      "www.capcut.com",
+      "lv-api.ulikecam.com",
+      "chat.qwen.ai",
+      "www.google.com",
+      "www.gstatic.com",
+      "666pool.cn",
+      "bilibili.tv",
+      "bloomberg.cn",
+      "bx.in.th",
+      "c.mi.com",
+      "cg.play-analytics.com",
+      "daxa.cn",
+      "futu.cn",
+      "futubull.cn",
+      "lightnovel.cn",
+      "longportapp.cn",
+      "openapi-quote.longbridge.cn",
+      "openapi-trade.longbridge.cn",
+      "openapi.longbridge.cn",
+      "schwab.com.cn",
+      "shortconn.im.qcloud.com",
+      "tigerbbs.cn",
+      "uupool.cn",
+      "zhijianfengyi.cn",
+      "zmw.cn"
+    ],
+    "REJECT": [
+      "hm.baidu.com",
+      "analytics.tiktok.com"
+    ]
+  }
+}

@@ -33,7 +33,7 @@ DNS Plus 每天同步官方 GFWList，在宽泛直连规则之前匹配。上游
 
 | 版本 | 适用场景 | 远程规则集 |
 | --- | --- | --- |
-| [移动版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns_mobile.conf) · [二维码](figure/sr_cnip_ad_plus_dns_mobile.png) | 日常使用，65 条本地规则中含 18 条核心兜底和 9 条引用 | 8 份规则集和 1 份国内域名集，使用 `rules/v2/` |
+| [移动版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns_mobile.conf) · [二维码](figure/sr_cnip_ad_plus_dns_mobile.png) | 日常使用，69 条本地规则中含 22 条核心兜底和 9 条引用 | 8 份规则集和 1 份国内域名集，使用 `rules/v2/` |
 | [离线应急版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns_offline.conf) · [二维码](figure/sr_cnip_ad_plus_dns_offline.png) | 独立保存，名单失效或无法下载时切换 | 0 份，所有分流规则内嵌 |
 | [分离版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns_split.conf) · [二维码](figure/sr_cnip_ad_plus_dns_split.png) | 兼容原有用户，手工规则内嵌 | 4 份广告和 GFWList 名单，加上 ChinaMaxNoIP Plus，共 5 份 |
 | [完整版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns.conf) · [二维码](figure/sr_cnip_ad_plus_dns.png) | 沿用原地址，或作为本地回退副本 | 内嵌广告和 GFWList，仅 ChinaMaxNoIP Plus 远程更新 |
@@ -52,7 +52,7 @@ DNS Plus 每天同步官方 GFWList，在宽泛直连规则之前匹配。上游
 4. 编译移动版，确认「规则集 URL」显示 9/9。全局路由选择「配置」。核对 `api.openai.com` 走 AI，`api-h2.tiktokv.com` 走首页代理，`ads.tiktok.com` 被拒绝，`t10.baidu.com` 直连，`sub.t10.baidu.com` 被拒绝。重新连接后查看日志确认生效。
 5. 如果编译失败、名单持续缺失、规则数变为零或实际分流异常，切回已经验证的应急版或旧配置。下载成功并不保证已重新编译，也不能假定更新失败时总能使用之前的缓存。
 
-移动版紧跟在对应引用后保留 3 条百度图片、8 条 AI 和 7 条 TikTok 规则。只要本地规则仍在工作，这些域名在名单缺失时仍有明确策略。其他名单失效可能影响广告拦截和国内分流。新增远程域名可经名单下发，撤销或改动这 18 条本地兜底、调整优先级或变更引用地址则需要更换主配置。
+移动版紧跟在对应引用后保留 3 条百度图片、11 条 AI 和 8 条 TikTok 规则。只要本地规则仍在工作，这些域名在名单缺失时仍有明确策略。其他名单失效可能影响广告拦截和国内分流。新增远程域名可经名单下发，撤销或改动这 22 条本地兜底、调整优先级或变更引用地址则需要更换主配置。
 
 ## 如何自动更新
 
@@ -143,11 +143,11 @@ INTP | Jack of all trades | I use Arch BTW
 - 包含广告过滤
 - **Plus 域名强制代理**
 
-本配置包含 `AI` 手动代理组，将 OpenAI / ChatGPT / Claude 的 8 个显式域名交给该组，优先于通用代理与国内域名规则。组内仅列出手机已导入、名称以 `residen-`、`Band` 或 `US-Band` 开头的节点（区分大小写），筛选表达式为 `^(residen-|Band|US-Band)`。在 `AI` 组内手动选择所需节点。本组不添加 `PROXY` 候选，也不筛减首页的节点列表。使用前需确保至少已导入一个匹配名称的节点。公开配置不包含节点凭据，也不会添加住宅节点。住宅或链式节点需要先在客户端配置。
+本配置包含 `AI` 手动代理组，将 OpenAI / ChatGPT / Claude 的 11 个显式域名交给该组，优先于通用代理与国内域名规则。组内仅列出手机已导入、名称以 `residen-`、`Band` 或 `US-Band` 开头的节点（区分大小写），筛选表达式为 `^(residen-|Band|US-Band)`。在 `AI` 组内手动选择所需节点。本组不添加 `PROXY` 候选，也不筛减首页的节点列表。使用前需确保至少已导入一个匹配名称的节点。公开配置不包含节点凭据，也不会添加住宅节点。住宅或链式节点需要先在客户端配置。
 
 更新主配置时，核对「代理分组」中的 `AI` 选择。只更新远程规则集或首页节点订阅不会调整筛选条件。使用新请求日志确认 OpenAI 和 Claude 的实际出口。
 
-TikTok 的 `tiktokv.com`、`tiktokv.eu`、`tiktokv.us`、`tiktok.com` 及 `tiktokcdn.com`、`tiktokcdn-us.com`、`tiktokcdn-eu.com` 保留在主配置中，具体广告拦截优先。它们和 CapCut 海外域名、`qwen.ai`、`lv-api.ulikecam.com`、`lv-pc-api.ulikecam.com` 的代理例外都在社区国内名单之前。共享 CDN 只能按域名判断。仅凭 GEOIP 判为直连的连接可能已使用默认 DNS 完成查询。国内直连 DNS 解析失败时也可回退到经代理的备用 DoH。
+TikTok 的 `tiktokv.com`、`tiktokv.eu`、`tiktokv.us`、`tiktok.com` 及 `tiktokcdn.com`、`tiktokcdn-us.com`、`tiktokcdn-eu.com`、`tiktokrow-cdn.com` 保留在主配置中，具体广告拦截优先。它们和 CapCut 海外域名、`qwen.ai`、`lv-api.ulikecam.com`、`lv-pc-api.ulikecam.com` 的代理例外都在社区国内名单之前。共享 CDN 只能按域名判断。仅凭 GEOIP 判为直连的连接可能已使用默认 DNS 完成查询。国内直连 DNS 解析失败时也可回退到经代理的备用 DoH。
 
 为衔接原 Domestic-DNS 覆盖，保留 `tongyi.aliyun.com` 及其子域名、`document-ai-public-prod.oss-cn-beijing.aliyuncs.com` 两项手工直连例外。其他阿里云域名按前置规则及增强名单匹配。使用其他配置时可参考[国内服务 DNS 模块](IOS%20Shadowrocket%20Config/国内服务DNS模块.md)。
 

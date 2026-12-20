@@ -29,9 +29,9 @@ SETS = {DIRECTORY / f'{name}.list': policy for policy, name in LAYOUT if name}
 LISTS = (*SETS, CHINA_FILE)
 ALLOWED = {
     'priority-direct': (3, {'DOMAIN'}),
-    'ai': (8, {'DOMAIN-SUFFIX'}),
+    'ai': (11, {'DOMAIN-SUFFIX'}),
     'ad-domains': (45000, {'DOMAIN-SUFFIX'}),
-    'overseas-apps': (13, {'DOMAIN', 'DOMAIN-SUFFIX'}),
+    'overseas-apps': (14, {'DOMAIN', 'DOMAIN-SUFFIX'}),
     'manual-proxy': (300, {'DOMAIN-SUFFIX', 'DOMAIN', 'DOMAIN-KEYWORD', 'IP-CIDR'}),
     'ad-ip': (1, {'IP-CIDR'}),
     'gfw-direct': (1, {'DOMAIN-SUFFIX', 'DOMAIN', 'URL-REGEX'}),
@@ -41,11 +41,12 @@ ALLOWED = {
 GUARDS = {
     'priority-direct': {f'DOMAIN,t{i}.baidu.com' for i in (10, 11, 12)},
     'ai': {'DOMAIN-SUFFIX,' + host for host in (
-        'openai.com', 'chatgpt.com', 'oaistatic.com', 'oaiusercontent.com',
+        'openai.com', 'chatgpt.com', 'chatgpt.livekit.cloud', 'chat.com', 'sora.com',
+        'oaistatic.com', 'oaiusercontent.com',
         'anthropic.com', 'claude.ai', 'claude.com', 'claudeusercontent.com')},
     'overseas-apps': {'DOMAIN-SUFFIX,' + host for host in (
         'tiktokv.com', 'tiktokv.eu', 'tiktokv.us', 'tiktok.com',
-        'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokcdn-eu.com')},
+        'tiktokcdn.com', 'tiktokcdn-us.com', 'tiktokcdn-eu.com', 'tiktokrow-cdn.com')},
 }
 # These legacy host/mask spellings occur immediately after the same networks.
 # Only drop an alias if that very network was already rejected in this block.
@@ -156,8 +157,8 @@ def check(original, local, offline, files, plus, previous):
             raise ValueError(f'Modified {section} in mobile or offline profile')
     rows = canonical(original['[Rule]'])
     data = local['[Rule]']
-    if len(data) != 65:
-        raise ValueError('Expected 65 mobile rules including references and guards')
+    if len(data) != 69:
+        raise ValueError('Expected 69 mobile rules including references and guards')
     references = {reference(path): path for path in SETS}
     if [row for row in data if row.startswith('RULE-SET,')] != list(references):
         raise ValueError('Unexpected mobile reference, policy or order')

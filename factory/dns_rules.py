@@ -56,7 +56,8 @@ def verify_dns(content):
                    'update.googleapis.com www.apple.com.cn apple.cn www.icloud.com.cn '
                    'dns.alidns.com doh.pub tongyi.aliyun.com'),
         'AI': ('api.openai.com chatgpt.com cdn.oaistatic.com files.oaiusercontent.com '
-               'api.anthropic.com claude.ai claude.com claudeusercontent.com'),
+               'api.anthropic.com claude.ai claude.com claudeusercontent.com '
+               'chat.com sora.com chatgpt.livekit.cloud'),
         'REJECT': 'ad.doubleclick.net www.google-analytics.com pagead2.googlesyndication.com',
         'PROXY': ('www.gstatic.com cdn.ampproject.org imasdk.googleapis.com accounts.google.com '
                   'www.google.com www.apple.com www.icloud.com login.microsoftonline.com '
@@ -64,7 +65,7 @@ def verify_dns(content):
                   'lv-api.ulikecam.com lv-pc-api.ulikecam.com example.cloudfront.net '
                   'example.amazonaws.com challenges.cloudflare.com api-h2.tiktokv.com '
                   'www.tiktok.com api.tiktokv.eu api.tiktokv.us v45.tiktokcdn.com '
-                  'v16.tiktokcdn-us.com v16.tiktokcdn-eu.com'),
+                  'v16.tiktokcdn-us.com v16.tiktokcdn-eu.com v16.tiktokrow-cdn.com'),
     }
     # Check the first domain match, including the order of exact and suffix entries.
     rules = list(domains(content.split('DOMAIN-SET,', 1)[0]))

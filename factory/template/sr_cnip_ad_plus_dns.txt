@@ -58,6 +58,7 @@ DOMAIN-SUFFIX,tiktok.com,PROXY
 DOMAIN-SUFFIX,tiktokcdn.com,PROXY
 DOMAIN-SUFFIX,tiktokcdn-us.com,PROXY
 DOMAIN-SUFFIX,tiktokcdn-eu.com,PROXY
+DOMAIN-SUFFIX,tiktokrow-cdn.com,PROXY
 DOMAIN-SUFFIX,capcut.com,PROXY
 DOMAIN-SUFFIX,capcutapi.com,PROXY
 DOMAIN-SUFFIX,capcutcdn.com,PROXY
