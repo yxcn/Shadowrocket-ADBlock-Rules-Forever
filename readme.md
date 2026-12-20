@@ -23,7 +23,7 @@
 - 自动转换最新版本的 `EasyList`, `EasyList China`, `Peter Lowe 广告和隐私跟踪域名`，`乘风规则` 为 SR 规则，全面去除广告且去除重复；
 - 包括自定义的广告过滤规则，针对 iOS 端的网页广告、App 广告和视频广告；
 - `apple.cn`、`apple.com.cn` 和 `icloud.com.cn` 优先直连，其他 Apple 服务按 Plus 规则分流。
-- 分离版让主配置保存在本地，广告、GFWList 和 ChinaMaxNoIP 通过本项目的远程名单更新。
+- 分离版让主配置保存在本地，广告、GFWList 和 ChinaMaxNoIP Plus 通过本项目的远程名单更新。
 - **所有发布的规则都会在每天北京时间 07:00 触发构建，验证通过后发布**
 
 
@@ -33,12 +33,12 @@ DNS Plus 每天同步官方 GFWList，在宽泛直连规则之前匹配。上游
 
 | 版本 | 适用场景 | 远程规则集 |
 | --- | --- | --- |
-| [分离版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns_split.conf) · [二维码](figure/sr_cnip_ad_plus_dns_split.png) | 日常使用，保留手工规则、AI 分组及 DNS 设置 | 4 份广告和 GFWList 名单，加上 ChinaMaxNoIP，共 5 份 |
-| [完整版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns.conf) · [二维码](figure/sr_cnip_ad_plus_dns.png) | 沿用原地址，或作为本地回退副本 | 内嵌广告和 GFWList，仅 ChinaMaxNoIP 远程更新 |
+| [分离版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns_split.conf) · [二维码](figure/sr_cnip_ad_plus_dns_split.png) | 日常使用，保留手工规则、AI 分组及 DNS 设置 | 4 份广告和 GFWList 名单，加上 ChinaMaxNoIP Plus，共 5 份 |
+| [完整版](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_cnip_ad_plus_dns.conf) · [二维码](figure/sr_cnip_ad_plus_dns.png) | 沿用原地址，或作为本地回退副本 | 内嵌广告和 GFWList，仅 ChinaMaxNoIP Plus 远程更新 |
 
-两版由同一套模板和名单生成。每次发布前都将分离版的四份 `RULE-SET` 展开，核对规则内容、顺序和策略。两版共用 [ChinaMaxNoIP 域名集](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/rules/china-max-no-ip.list)，由本项目按 [blackmatrix7 原文](https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Shadowrocket/ChinaMaxNoIP)校验后原样发布，保留[上游许可](rules/china-max-no-ip.LICENSE.txt)。两版均已集成国内直连 DNS。使用其他配置时可参考[国内服务 DNS 模块](IOS%20Shadowrocket%20Config/国内服务DNS模块.md)。
+两版共用 [ChinaMaxNoIP Plus 国内域名集](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/rules/china-max-no-ip-plus.list)。它保留 [blackmatrix7 原始域名集](https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Shadowrocket/ChinaMaxNoIP)的精确域名和后缀，并从 [MetaCubeX GeoSite CN](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/cn.list) 补入配套规则所覆盖的具体后缀。例如，百度首页、网盘和地图可按 `baidu.com` 直连。关键词和 User-Agent 不作为直连规则下发。广告拦截、AI、手工代理和 GFWList 仍优先匹配。上游许可见 [ChinaMaxNoIP](rules/china-max-no-ip.LICENSE.txt) 和 [MetaCubeX](rules/geosite-cn.LICENSE.txt)。
 
-**旧版迁移**　如果配置中的 ChinaMaxNoIP 仍指向 `raw.githubusercontent.com`，请按下方步骤另存新版。只刷新远程名单不会更换主配置里的地址。新版分离版的五份名单都来自本项目的 Pages。上游下载或[构建校验](factory/README.md#验证构建与发布)失败时，本轮自动发布中止，原版本继续可用。
+**旧版迁移**　如果配置仍引用 `raw.githubusercontent.com` 或 [原版 china-max-no-ip.list](https://yxcn.github.io/Shadowrocket-ADBlock-Rules-Forever/rules/china-max-no-ip.list)，请按下方步骤另存新版。原地址继续提供原始名单。只刷新名单不会更换地址。新版分离版仍加载 5 份名单，迁移一次后即可单独刷新名单。上游下载或[构建校验](factory/README.md#验证构建与发布)失败时，本轮自动发布中止，原版本继续可用。
 
 ## 规则使用方法
 
@@ -129,7 +129,7 @@ INTP | Jack of all trades | I use Arch BTW
 
 ## 国内外划分 + 广告 + Plus 代理 + DNS 防泄漏
 
-本配置启用 Shadowrocket None/TUN 兼容模式、私有 IP 应答，并接入 [blackmatrix7 ChinaMaxNoIP 社区域名集](https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Shadowrocket/ChinaMaxNoIP)。命中国内域名直连规则时优先使用阿里或腾讯 DoH。`always-ip-address = true` 让 Shadowrocket 也解析代理域名，默认和备用的 Cloudflare、Google DoH 地址均带 `#proxy`，随首页当前选择的节点发送查询。
+本配置启用 Shadowrocket None/TUN 兼容模式、私有 IP 应答，并接入 [ChinaMaxNoIP Plus](factory/README.md#chinamaxnoip-来源与校验)。命中国内域名直连规则时优先使用阿里或腾讯 DoH。`always-ip-address = true` 让 Shadowrocket 也解析代理域名，默认和备用的 Cloudflare、Google DoH 地址均带 `#proxy`，随首页当前选择的节点发送查询。
 
 - 直连：社区国内域名集、`.cn` 后缀及 GEOIP,CN 兜底，受前面的手工代理与广告屏蔽规则约束
 - 代理：默认代理其余的所有境外网站
@@ -142,7 +142,7 @@ INTP | Jack of all trades | I use Arch BTW
 
 TikTok 的 `tiktokv.com`、`tiktokv.eu`、`tiktokv.us`、`tiktok.com` 及 `tiktokcdn.com`、`tiktokcdn-us.com`、`tiktokcdn-eu.com` 保留在主配置中，具体广告拦截优先。它们和 CapCut 海外域名、`qwen.ai`、`lv-api.ulikecam.com`、`lv-pc-api.ulikecam.com` 的代理例外都在社区国内名单之前。共享 CDN 只能按域名判断。仅凭 GEOIP 判为直连的连接可能已使用默认 DNS 完成查询。国内直连 DNS 解析失败时也可回退到经代理的备用 DoH。
 
-为衔接原 Domestic-DNS 覆盖，保留 `tongyi.aliyun.com` 及其子域名、`document-ai-public-prod.oss-cn-beijing.aliyuncs.com` 两项国内直连例外，不扩大到整个阿里云公共域名。
+为衔接原 Domestic-DNS 覆盖，保留 `tongyi.aliyun.com` 及其子域名、`document-ai-public-prod.oss-cn-beijing.aliyuncs.com` 两项手工直连例外。其他阿里云域名按前置规则及增强名单匹配。使用其他配置时可参考[国内服务 DNS 模块](IOS%20Shadowrocket%20Config/国内服务DNS模块.md)。
 
 在 Shadowrocket 更新并使用本配置，确认远程 Rule Set URL 已更新后，可关闭 `Domestic-DNS` 并重连。保留模块文件可供其他主配置或回退使用。每日构建保留本 DNS 策略；社区域名内容通过规则集 URL 单独拉取，更新节点订阅不等于更新配置或规则集。验证请同时查看 DNS 与实际连接日志，不能仅凭配置名称或规则匹配判断 App 提速。
 

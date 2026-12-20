@@ -63,7 +63,7 @@ def render_release(build_time, *, refresh_china=False):
         if mark not in external:
             text = text.replace('{{' + mark + '}}', value)
     full, split = [], []
-    files = {china.LIST: china.download() if refresh_china else china.snapshot()}
+    files = {}
     seen = {'DOMAIN': set(), 'DOMAIN-SUFFIX': set()}
     for chunk in re.split(r'({{[a-z_]+}})', text):
         if not chunk.startswith('{{'):
@@ -82,7 +82,12 @@ def render_release(build_time, *, refresh_china=False):
             files[path] = ''.join(line.rsplit(',', 1)[0] + '\n' for line in part.splitlines()
                                   if not line.startswith('#') and line.endswith(',' + policy))
         split.append('\n'.join(refs))
-    return ''.join(full), ''.join(split), files
+    profile = ''.join(full)
+    original, supplement = china.inputs(refresh_china)
+    files[china.LIST] = original
+    files[china.SUPPLEMENT] = supplement
+    files[china.PLUS] = china.enhance(original, supplement, profile)
+    return profile, ''.join(split), files
 
 
 def render(build_time):
@@ -92,9 +97,10 @@ def render(build_time):
 def build(build_time, *, refresh_china=False):
     full, split, files = render_release(build_time, refresh_china=refresh_china)
     previous = {path: path.read_bytes().decode('utf-8')
-                for path in (PROFILE, SPLIT, *files, china.BLOB) if path.exists()}
+                for path in (PROFILE, SPLIT, *files, china.BLOB, china.SUPPLEMENT_BLOB) if path.exists()}
     check_release(full, split, files, previous)
     files[china.BLOB] = china.blob_id(files[china.LIST].encode('utf-8')) + '\n'
+    files[china.SUPPLEMENT_BLOB] = china.blob_id(files[china.SUPPLEMENT].encode('utf-8')) + '\n'
     for path, content in {**files, SPLIT: split, PROFILE: full}.items():
         if previous.get(path) == content:
             continue

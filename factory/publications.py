@@ -1,5 +1,6 @@
 """DNS Plus release manifest and checks shared by local and scheduled builds."""
 from ipaddress import ip_network
+import json
 import re
 
 from PIL import Image
@@ -25,9 +26,12 @@ SETS = {
     RULES / 'gfw-proxy.list': ('gfwlist', 'PROXY', 3000),
 }
 # Only the four RULE-SETs expand in the full profile. Both profiles share the DOMAIN-SET.
-RULE_FILES = (*SETS, china.LIST)
+RULE_FILES = (*SETS, china.PLUS)
+PUBLISHED_LISTS = (*RULE_FILES, china.LIST)  # Preserve the original address for existing profiles.
+BUILD_FILES = (*PUBLISHED_LISTS, china.SUPPLEMENT)
 GFW_HEADER = '# Official GFWList (exceptions first)'
-CHINA = f'DOMAIN-SET,{BASE_URL}{china.LIST.relative_to(ROOT).as_posix()},DIRECT'
+CHINA = f'DOMAIN-SET,{BASE_URL}{china.PLUS.relative_to(ROOT).as_posix()},DIRECT'
+LEGACY_CHINA = CHINA.replace(china.PLUS.name, china.LIST.name)
 
 
 def reference(path):
@@ -119,13 +123,25 @@ def check_config(content, rules):
 
 def check_release(full, split, files, previous=None):
     previous = previous or {}
-    check_files(set(files), set(RULE_FILES))
+    check_files(set(files), set(BUILD_FILES))
     original, local = sections(full), sections(split)
     old_china = china.domain_count(previous[china.LIST]) if china.LIST in previous else 0
     china_count = china.domain_count(files[china.LIST])
     check_size(china.LIST.name, china_count, 100000, old_china)
+    old_plus = china.domain_count(previous[china.PLUS], enhanced=True) if china.PLUS in previous else 0
+    plus_count = china.domain_count(files[china.PLUS], enhanced=True)
+    check_size(china.PLUS.name, plus_count, 100000, old_plus)
+    audit = json.loads(files[china.SUPPLEMENT])
+    old_audit = json.loads(previous.get(china.SUPPLEMENT, '{}'))
+    check_size('GeoSite CN', audit['geosite_count'], china.MIN_GEO, old_audit.get('geosite_count', 0))
+    old_matches = len(old_audit.get('matches', []))
+    check_size('GeoSite intersection', len(audit['matches']), 1, old_matches)
+    if old_matches and len(audit['matches']) > old_matches * 2:
+        raise ValueError('GeoSite intersection more than doubled')
+    if files[china.PLUS] != china.enhance(files[china.LIST], files[china.SUPPLEMENT], full):
+        raise ValueError('Enhanced domain set does not match its sources')
     for path, parts, floor in ((PROFILE, original, 50000), (SPLIT, local, 500)):
-        old = len(sections(previous[path])['[Rule]']) if path in previous else 0
+        old = len(sections(previous[path].replace(LEGACY_CHINA, CHINA))['[Rule]']) if path in previous else 0
         check_size(path.name, len(parts['[Rule]']), floor, old)
     if any(line.startswith('RULE-SET,') for line in original['[Rule]']):
         raise ValueError('Unexpected RULE-SET in full profile')
@@ -143,23 +159,25 @@ def check_release(full, split, files, previous=None):
     if local != original:
         raise ValueError('Split profile does not reproduce full configuration in first-match order')
     check_config(full, (RESULTANT / 'gfw.list').read_text(encoding='utf-8'))
-    return china_count
+    china.verify_routes(full, files[china.PLUS])
+    return china_count, plus_count
 
 
 def verify():
     check_files(set(ROOT.rglob('*.conf')), {PROFILE, SPLIT})
     check_files(set((ROOT / 'figure').glob('*.png')), set(QRS))
-    check_files(set(RULES.glob('*.list')), set(RULE_FILES))
+    check_files(set(RULES.glob('*.list')), set(PUBLISHED_LISTS))
     full, split = (path.read_text(encoding='utf-8') for path in (PROFILE, SPLIT))
-    files = {path: path.read_text(encoding='utf-8') for path in SETS}
-    files[china.LIST] = china.snapshot()
-    china_count = check_release(full, split, files)
+    files = {path: path.read_bytes().decode('utf-8') for path in RULE_FILES}
+    files[china.LIST], files[china.SUPPLEMENT] = china.inputs(False)
+    china_count, plus_count = check_release(full, split, files)
     for path in QRS:
         with Image.open(path, formats=['PNG']) as image:
             image.verify()
     counts = {PROFILE: len(sections(full)['[Rule]']), SPLIT: len(sections(split)['[Rule]'])}
     counts.update({path: len(files[path].splitlines()) for path in SETS})
     counts[china.LIST] = china_count
+    counts[china.PLUS] = plus_count
     for path, count in counts.items():
         print(f'{path.name}: {count} rules')
 

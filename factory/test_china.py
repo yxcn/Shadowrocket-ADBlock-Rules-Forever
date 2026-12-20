@@ -1,4 +1,5 @@
-"""ChinaMaxNoIP is a domain list, not a list of rules with policies."""
+"""ChinaMaxNoIP source, intersection and offline snapshot checks."""
+import json
 import unittest
 from unittest.mock import Mock, patch
 
@@ -8,6 +9,13 @@ import china
 
 
 SAMPLE = '\n'.join((*china.HEADER, '# DOMAIN: 1', '# TOTAL: 7', '.example.org', 'host.example.net', ''))
+HEAD = '\n'.join((*china.HEADER, '# UPDATED: 2026-01-01', '# DOMAIN: 1', '# DOMAIN-KEYWORD: 3',
+                  '# DOMAIN-SUFFIX: 2', '# USER-AGENT: 1', '# TOTAL: 7', ''))
+RAW = HEAD + '.example.org\nhost.example.net\n'
+PAIR = (HEAD + 'DOMAIN-SUFFIX,cn\nDOMAIN-KEYWORD,baidu\nDOMAIN-KEYWORD,alipay\n'
+        'DOMAIN-KEYWORD,bilibili\nUSER-AGENT,ExampleApp*\n')
+GEO = ('+.baidu.com\n+.baidu\n+.other.test\n+.cdn.baidu.com\n+.bilibili.tv\n+.alipay.com\n'
+       '+.baidu.example.org\n+.a.alipay.com\n+.cn')
 
 
 class ChinaTests(unittest.TestCase):
@@ -35,21 +43,40 @@ class ChinaTests(unittest.TestCase):
         meta = dict(type='file', path=china.SOURCE, sha=china.blob_id(raw), size=len(raw))
 
         def serve(metadata, body):
-            head = Mock(status_code=200)
-            head.json.return_value = metadata
-            get.side_effect = [head, Mock(status_code=200, content=body)]
+            get.return_value = Mock(status_code=200, content=body)
+            return china.download_file(metadata, china.REPO, 'master', china.SOURCE)
 
-        serve(meta, raw)
-        self.assertEqual(china.download(), SAMPLE)
-        self.assertEqual([call.args[0] for call in get.call_args_list], [china.METADATA_URL, china.RAW_URL])
+        self.assertEqual(serve(meta, raw), SAMPLE)
+        self.assertEqual(get.call_args.args[0], china.RAW_URL)
         for call in get.call_args_list:
             self.assertFalse(call.kwargs['allow_redirects'])
             self.assertIn('timeout', call.kwargs)
         for metadata, body in (({}, raw), (dict(meta, path='other'), raw), (meta, b''),
                                (meta, b'<html>error</html>'), (meta, raw[:-1]),
                                (meta, raw.replace(b'host', b'lost'))):
-            serve(metadata, body)
             with self.assertRaises(ValueError):
+                serve(metadata, body)
+
+    @patch('china.fetch')
+    def test_same_directory_snapshot_and_independent_geosite_blob(self, fetch):
+        def meta(path, text):
+            return dict(type='file', path=path, sha=china.blob_id(text.encode()), size=len(text.encode()))
+
+        def serve(body=PAIR, geo=GEO):
+            directory, cn = Mock(), Mock()
+            directory.json.return_value = [meta(china.SOURCE, RAW), meta(china.COMPANION, PAIR)]
+            cn.json.return_value = meta(china.GEO_PATH, GEO)
+            fetch.side_effect = [directory, Mock(content=RAW.encode()), Mock(content=body.encode()), cn,
+                                 Mock(content=geo.encode())]
+
+        serve()
+        with patch('china.make_supplement', return_value='verified') as make:
+            self.assertEqual(china.download(), (RAW, 'verified'))
+            make.assert_called_once_with(RAW, PAIR, GEO)
+        self.assertEqual([c.args[0] for c in fetch.call_args_list][::3], [china.METADATA_URL, china.GEO_METADATA])
+        for body, geo in ((PAIR.replace('baidu', 'other'), GEO), (PAIR, GEO.replace('baidu', 'other'))):
+            serve(body, geo)
+            with self.assertRaisesRegex(ValueError, 'blob mismatch'):
                 china.download()
 
     @patch('scanner.time.sleep')
@@ -75,6 +102,53 @@ class ChinaTests(unittest.TestCase):
             source.read_bytes.return_value = SAMPLE.replace('host', 'lost').encode()
             with self.assertRaisesRegex(ValueError, 'blob mismatch'):
                 china.snapshot()
+
+    def test_companion_headers_and_totals(self):
+        self.assertEqual(china.selectors(RAW, PAIR), ({'baidu', 'alipay', 'bilibili'}, {'cn'}))
+        for bad in ('', '<html>\n', PAIR[:-1], PAIR.replace('2026-', '2025-'),
+                    PAIR.replace('DOMAIN-SUFFIX,cn\n', ''), PAIR.replace('alipay', 'baidu'),
+                    PAIR.replace('baidu', 'baidu,DIRECT'), PAIR.replace('baidu', '*'),
+                    PAIR.replace('USER-AGENT,ExampleApp*', 'FINAL,PROXY')):
+            with self.subTest(sample=bad[-35:]), self.assertRaises(ValueError):
+                china.selectors(RAW, bad)
+        for key in ['DOMAIN: 1', 'DOMAIN-SUFFIX: 2', 'DOMAIN-KEYWORD: 3', 'USER-AGENT: 1', 'TOTAL: 7']:
+            with self.assertRaisesRegex(ValueError, 'count'):
+                china.selectors(RAW.replace(key, key[:-1] + '9'), PAIR.replace(key, key[:-1] + '9'))
+
+    def test_geosite_format_and_floor(self):
+        for bad in ('', '<html>\n', GEO, GEO + '\n+.baidu.com', GEO + '\n+.bad..test',
+                    GEO + '\nkeyword:baidu', GEO + '\n+.domain.net,DIRECT', GEO + '\n+.127.0.0.1'):
+            with self.assertRaises(ValueError):
+                china.make_supplement(RAW, PAIR, bad)
+
+    @patch('china.MIN_GEO', 1)
+    def test_bounded_suffixes_and_earlier_rules(self):
+        inputs = china.make_supplement(RAW, PAIR, GEO + '\n+.baidu-aws.test')
+        pre = ('DOMAIN-SUFFIX,bilibili.tv,PROXY\nDOMAIN-SUFFIX,mobads.baidu.com,REJECT\n'
+               'DOMAIN-KEYWORD,aws,PROXY\n'
+               'DOMAIN-SET,https://example.test/cn,DIRECT\n')
+        output = china.enhance(RAW, inputs, pre)
+        self.assertEqual([s for s in output.splitlines() if not s.startswith('#')],
+                         ['.example.org', 'host.example.net', '.alipay.com', '.baidu.com'])
+        self.assertEqual(china.domain_count(output, enhanced=True), 4)
+        self.assertNotIn('USER-AGENT', output)
+        self.assertNotIn('DOMAIN-KEYWORD', output)
+        record = json.loads(inputs)
+        for matches in ([], ['baidu'], ['unrelated.test'], ['baidu.com', 'baidu.com']):
+            with self.assertRaises(ValueError):
+                china.enhance(RAW, json.dumps(dict(record, matches=matches)), pre)
+        with self.assertRaisesRegex(ValueError, 'blob mismatch'):
+            china.enhance(RAW.replace('host', 'lost'), inputs, pre)
+
+    def test_offline_supplement_requires_its_own_blob(self):
+        with patch('china.snapshot', return_value=RAW), patch('china.SUPPLEMENT') as src, \
+                patch('china.SUPPLEMENT_BLOB') as blob:
+            blob.read_text.return_value = china.blob_id(b'validated\n') + '\n'
+            src.read_bytes.return_value = b'validated\n'
+            self.assertEqual(china.inputs(False), (RAW, 'validated\n'))
+            src.read_bytes.return_value = b'untrusted\n'
+            with self.assertRaisesRegex(ValueError, 'blob mismatch'):
+                china.inputs(False)
 
 
 if __name__ == '__main__':

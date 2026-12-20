@@ -90,7 +90,7 @@ DOMAIN,journals.sagepub.com,PROXY
 DOMAIN,metatrader5.com,PROXY
 DOMAIN,www.metatrader4.com,PROXY
 
-# ChinaMaxNoIP 由 blackmatrix7 维护，本项目校验后原样发布
+# ChinaMaxNoIP Plus 保留原域名，按 GeoSite CN 补全具体后缀
 {{china}}
 DOMAIN-SUFFIX,cn,DIRECT
 
