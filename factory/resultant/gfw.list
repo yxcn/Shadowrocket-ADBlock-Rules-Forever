@@ -1247,6 +1247,8 @@ URL-REGEX,^http://99cn\.info(?=[:/?\x23]|$),PROXY
 DOMAIN-SUFFIX,9bis.com,PROXY
 DOMAIN-SUFFIX,9bis.net,PROXY
 DOMAIN-SUFFIX,9news.com.au,PROXY
+DOMAIN-SUFFIX,anntw.com,PROXY
+DOMAIN-SUFFIX,asiatimes.com,PROXY
 DOMAIN-SUFFIX,aicu.cc,PROXY
 DOMAIN-SUFFIX,livingatlas.arcgis.com,PROXY
 DOMAIN-SUFFIX,basemaps.arcgis.com,PROXY
@@ -1422,6 +1424,8 @@ DOMAIN-SUFFIX,axios.com,PROXY
 DOMAIN-SUFFIX,axureformac.com,PROXY
 DOMAIN-SUFFIX,azirevpn.com,PROXY
 URL-REGEX,^[a-zA-Z][a-zA-Z0-9+.-]*://(?:[a-zA-Z0-9-]+\.)*boxun[a-zA-Z0-9.-]*\.azurewebsites\.net(?=[:/?\x23]|$),PROXY
+DOMAIN-SUFFIX,businessinsider.jp,PROXY
+DOMAIN-SUFFIX,bunshun.jp,PROXY
 DOMAIN-SUFFIX,buygpt.pro,PROXY
 DOMAIN-SUFFIX,boylove.cc,PROXY
 DOMAIN-SUFFIX,blue-plus.net,PROXY
@@ -1593,6 +1597,11 @@ DOMAIN-SUFFIX,buzzsprout.com,PROXY
 DOMAIN-SUFFIX,bvpn.com,PROXY
 DOMAIN-SUFFIX,bwh1.net,PROXY
 DOMAIN-SUFFIX,bypasscensorship.org,PROXY
+DOMAIN-SUFFIX,chugoku-np.co.jp,PROXY
+DOMAIN-SUFFIX,chibanippo.co.jp,PROXY
+DOMAIN-SUFFIX,chiangraitimes.com,PROXY
+DOMAIN-SUFFIX,cdns.com.tw,PROXY
+DOMAIN-SUFFIX,cnews.com.tw,PROXY
 DOMAIN-SUFFIX,cohere.com,PROXY
 DOMAIN-SUFFIX,cnyes.com,PROXY
 DOMAIN-SUFFIX,cmoney.tw,PROXY
@@ -1841,6 +1850,7 @@ DOMAIN-SUFFIX,cynscribe.com,PROXY
 DOMAIN-SUFFIX,ifan.cz.cc,PROXY
 DOMAIN-SUFFIX,mike.cz.cc,PROXY
 DOMAIN-SUFFIX,nic.cz.cc,PROXY
+DOMAIN-SUFFIX,diamond.jp,PROXY
 DOMAIN-SUFFIX,danmakus.com,PROXY
 DOMAIN-SUFFIX,duck.ai,PROXY
 DOMAIN-SUFFIX,dh.net,PROXY
@@ -2203,6 +2213,8 @@ DOMAIN-SUFFIX,futuremessage.org,PROXY
 DOMAIN-SUFFIX,fw.cm,PROXY
 DOMAIN-SUFFIX,fxcm-chinese.com,PROXY
 DOMAIN-SUFFIX,f95zone.to,PROXY
+DOMAIN-SUFFIX,gunosy.com,PROXY
+DOMAIN-SUFFIX,globalnewstv.com.tw,PROXY
 DOMAIN-SUFFIX,greenbean.media,PROXY
 DOMAIN-SUFFIX,gamma.app,PROXY
 DOMAIN-SUFFIX,c.go-mpulse.net,PROXY
@@ -2343,6 +2355,7 @@ DOMAIN-SUFFIX,guishan.org,PROXY
 DOMAIN-SUFFIX,gumroad.com,PROXY
 DOMAIN-SUFFIX,gunsamerica.com,PROXY
 URL-REGEX,^http://gvlib\.com(?=[:/?\x23]|$),PROXY
+DOMAIN-SUFFIX,hokkaido-np.co.jp,PROXY
 DOMAIN-SUFFIX,hkfeature.com,PROXY
 DOMAIN-SUFFIX,hkcourtnews.com,PROXY
 DOMAIN-SUFFIX,hkcitycreation.com,PROXY
@@ -2481,6 +2494,8 @@ DOMAIN-SUFFIX,hxwk.org,PROXY
 DOMAIN-SUFFIX,hyperrate.com,PROXY
 DOMAIN-SUFFIX,hypothes.is,PROXY
 DOMAIN-SUFFIX,ebook.hyread.com.tw,PROXY
+DOMAIN-SUFFIX,jbpress.ismedia.jp,PROXY
+DOMAIN-SUFFIX,i-meihua.com,PROXY
 DOMAIN-SUFFIX,itsacg.com,PROXY
 DOMAIN-SUFFIX,ipac.global,PROXY
 DOMAIN-SUFFIX,infosec.exchange,PROXY
@@ -2605,6 +2620,7 @@ DOMAIN-SUFFIX,iwara.tv,PROXY
 DOMAIN-SUFFIX,ixquick.com,PROXY
 DOMAIN-SUFFIX,iyouport.com,PROXY
 DOMAIN-SUFFIX,iyouport.org,PROXY
+DOMAIN-SUFFIX,j-cast.com,PROXY
 DOMAIN-SUFFIX,ga.jspm.io,PROXY
 DOMAIN-SUFFIX,javchu.com,PROXY
 DOMAIN-SUFFIX,jkforum.net,PROXY
@@ -2656,6 +2672,9 @@ DOMAIN-SUFFIX,justhost.ru,PROXY
 DOMAIN-SUFFIX,justmysocks1.net,PROXY
 DOMAIN-SUFFIX,juziyue.com,PROXY
 DOMAIN-SUFFIX,cdn.jwplayer.com,PROXY
+DOMAIN-SUFFIX,kyoto-np.co.jp,PROXY
+DOMAIN-SUFFIX,kobe-np.co.jp,PROXY
+DOMAIN-SUFFIX,kanaloco.jp,PROXY
 DOMAIN-SUFFIX,kimootoko.net,PROXY
 DOMAIN-SUFFIX,kards.com,PROXY
 DOMAIN-SUFFIX,kfor.com,PROXY
@@ -2710,6 +2729,7 @@ DOMAIN-SUFFIX,kwongwah.com.my,PROXY
 DOMAIN-SUFFIX,kxsw.life,PROXY
 DOMAIN-SUFFIX,kzaobao.com,PROXY
 DOMAIN-SUFFIX,kzeng.info,PROXY
+DOMAIN-SUFFIX,news.livedoor.com,PROXY
 DOMAIN-SUFFIX,limedia.tw,PROXY
 DOMAIN-SUFFIX,lifesitenews.com,PROXY
 DOMAIN-SUFFIX,linux.sb,PROXY
@@ -2802,6 +2822,7 @@ URL-REGEX,^http://lyfhk\.net(?=[:/?\x23]|$),PROXY
 DOMAIN-SUFFIX,lzjscript.com,PROXY
 DOMAIN-SUFFIX,lzmtnews.org,PROXY
 DOMAIN-SUFFIX,leonardo.ai,PROXY
+DOMAIN-SUFFIX,mainichi.jp,PROXY
 DOMAIN-SUFFIX,mobilism.org,PROXY
 DOMAIN-SUFFIX,my-formosa.com.tw,PROXY
 DOMAIN-SUFFIX,moneynet.com.tw,PROXY
@@ -2977,6 +2998,12 @@ DOMAIN-SUFFIX,mymoe.moe,PROXY
 DOMAIN-SUFFIX,myparagliding.com,PROXY
 DOMAIN-SUFFIX,mypopescu.com,PROXY
 DOMAIN-SUFFIX,myspacecdn.com,PROXY
+DOMAIN-SUFFIX,newsdig.tbs.co.jp,PROXY
+DOMAIN-SUFFIX,news.ntv.co.jp,PROXY
+DOMAIN-SUFFIX,nishinippon.co.jp,PROXY
+DOMAIN-SUFFIX,nifty.com,PROXY
+DOMAIN-SUFFIX,www3.nhk.or.jp,PROXY
+DOMAIN-SUFFIX,newspicks.com,PROXY
 DOMAIN-SUFFIX,nhentai.com,PROXY
 DOMAIN-SUFFIX,nextapple.com,PROXY
 DOMAIN-SUFFIX,njavtv.com,PROXY
@@ -3094,6 +3121,7 @@ URL-REGEX,^http://nyaa\.eu(?=[:/?\x23]|$),PROXY
 DOMAIN-SUFFIX,nyaa.si,PROXY
 DOMAIN-SUFFIX,nybooks.com,PROXY
 DOMAIN-SUFFIX,nypost.com,PROXY
+DOMAIN-SUFFIX,okinawatimes.co.jp,PROXY
 DOMAIN-SUFFIX,oldmapsonline.org,PROXY
 DOMAIN-SUFFIX,umap.openstreetmap.fr,PROXY
 DOMAIN-SUFFIX,overdrive.com,PROXY
@@ -3165,6 +3193,8 @@ DOMAIN-SUFFIX,oxfordscholarship.com,PROXY
 URL-REGEX,^http://www\.oxid\.it(?=[:/?\x23]|$),PROXY
 DOMAIN-SUFFIX,ow.ly,PROXY
 DOMAIN-SUFFIX,ozvoice.org,PROXY
+DOMAIN-SUFFIX,president.jp,PROXY
+DOMAIN-SUFFIX,pinview.com.tw,PROXY
 DOMAIN-SUFFIX,pulsehknews.com,PROXY
 DOMAIN-SUFFIX,passiontimes.hk,PROXY
 DOMAIN-SUFFIX,po-kaki-to.com,PROXY
@@ -3474,6 +3504,8 @@ DOMAIN-SUFFIX,rutracker.org,PROXY
 URL-REGEX,^http://rxhj\.net(?=[:/?\x23]|$),PROXY
 DOMAIN-SUFFIX,raphael.app,PROXY
 DOMAIN-SUFFIX,rule34.us,PROXY
+DOMAIN-SUFFIX,smartnews.com,PROXY
+DOMAIN-SUFFIX,slownews.com,PROXY
 DOMAIN-SUFFIX,spacedesk.net,PROXY
 DOMAIN-SUFFIX,singpao.com.hk,PROXY
 DOMAIN-SUFFIX,shanghainationalparty.com,PROXY
@@ -3721,6 +3753,13 @@ DOMAIN-SUFFIX,sydneytoday.com,PROXY
 DOMAIN-SUFFIX,sylfoundation.org,PROXY
 DOMAIN-SUFFIX,syncback.com,PROXY
 DOMAIN-SUFFIX,sotwe.com,PROXY
+DOMAIN-SUFFIX,txbiz.tv-tokyo.co.jp,PROXY
+DOMAIN-SUFFIX,tokyo-np.co.jp,PROXY
+DOMAIN-SUFFIX,thaipbsworld.com,PROXY
+DOMAIN-SUFFIX,thaiexaminer.com,PROXY
+DOMAIN-SUFFIX,thaipublica.org,PROXY
+DOMAIN-SUFFIX,taiwantimes.com.tw,PROXY
+DOMAIN-SUFFIX,taronews.tw,PROXY
 DOMAIN-SUFFIX,thewitnesshk.com,PROXY
 DOMAIN-SUFFIX,thestar.com,PROXY
 DOMAIN-SUFFIX,thestandard.com.hk,PROXY
@@ -4176,6 +4215,7 @@ DOMAIN-SUFFIX,vporn.com,PROXY
 DOMAIN-SUFFIX,vrchat.com,PROXY
 DOMAIN-SUFFIX,vrporn.com,PROXY
 DOMAIN-SUFFIX,vtunnel.com,PROXY
+DOMAIN-SUFFIX,welib.gl,PROXY
 DOMAIN-SUFFIX,waifulabs.com,PROXY
 DOMAIN-SUFFIX,womany.net,PROXY
 DOMAIN-SUFFIX,wallhaven.cc,PROXY
@@ -4367,6 +4407,7 @@ DOMAIN-SUFFIX,xxx.com,PROXY
 URL-REGEX,^http://xxx\.xxx(?=[:/?\x23]|$),PROXY
 DOMAIN-SUFFIX,xxxx.com.au,PROXY
 URL-REGEX,^http://xxxymovies\.com(?=[:/?\x23]|$),PROXY
+DOMAIN-SUFFIX,yomiuri.co.jp,PROXY
 DOMAIN-SUFFIX,mc.yandex.ru,PROXY
 DOMAIN-SUFFIX,youversionapi.com,PROXY
 DOMAIN-SUFFIX,yfsp.tv,PROXY

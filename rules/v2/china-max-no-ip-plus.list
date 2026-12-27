@@ -3,11 +3,11 @@
 # REPO: https://github.com/blackmatrix7/ios_rule_script
 # Modified by DNS Plus: append verified domain suffixes only.
 # Cross-check: https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/cn.list
-# Supplement: 72670ff17692b29c686ac8e4ade366d6bc2c367e
+# Supplement: 2d48c3a066967caadb3cba5546baa0ab986d6296
 # DOMAIN: 270
-# DOMAIN-SUFFIX: 110154
-# ADDED: 320
-# TOTAL: 110424
+# DOMAIN-SUFFIX: 110140
+# ADDED: 306
+# TOTAL: 110410
 .0.zone
 .00.net
 .000.link
@@ -110112,7 +110112,6 @@ zb.pzhgd.com
 zuikzy.win7i.com
 zzlive.zzc-media.com
 zzq12345.gearhostpreview.com
-.2taobao2jd.com
 .52alipay.com
 .9taobao.com
 .aiqiyi.com
@@ -110120,7 +110119,6 @@ zzq12345.gearhostpreview.com
 .aiqiyicloud.com
 .aiqiyicloud.net
 .alicdn.com
-.alicdn.net
 .alipay-corp.com
 .alipay-eco.com
 .alipay-inc.com
@@ -110132,25 +110130,22 @@ zzq12345.gearhostpreview.com
 .alipaydesign.com
 .alipaydev.com
 .alipaydns.com
-.alipayeshop.com
 .alipayhk.com
+.alipaylog.com
 .alipaymo.com
 .alipayobjects.com
 .alipayplus.com
 .aliyun-esa.net
 .aliyun-inc.com
 .aliyun-iot-share.com
-.aliyun-znfhq.net
 .aliyun.com
 .aliyun.org
 .aliyun.xin
 .aliyunbaas.com
 .aliyunbaike.com
-.aliyuncc.com
 .aliyuncdn.com
 .aliyuncdn.net
 .aliyunceng.com
-.aliyuncname.xyz
 .aliyuncs.com
 .aliyuncsslb.com
 .aliyuncsslbintl.com
@@ -110210,7 +110205,6 @@ zzq12345.gearhostpreview.com
 .aliyundrive.com
 .aliyundrive.net
 .aliyunduncc.com
-.aliyundunddos.com
 .aliyundunwaf.com
 .aliyunedu.net
 .aliyunfile.com
@@ -110268,11 +110262,9 @@ zzq12345.gearhostpreview.com
 .aliyunga8602.com
 .aliyunga8603.com
 .aliyungf.com
-.aliyungrtn.com
 .aliyunhelp.com
 .aliyunhn.com
 .aliyunidaas.com
-.aliyuniot.com
 .aliyunj.com
 .aliyunjiasu.cloud
 .aliyunlive.com
@@ -110283,6 +110275,7 @@ zzq12345.gearhostpreview.com
 .aliyunqifu.com
 .aliyunrtc.com
 .aliyunssl3.com
+.aliyunvip.com
 .aliyunvpc.com
 .aliyunwaf.com
 .aliyunwaf1.com
@@ -110303,8 +110296,6 @@ zzq12345.gearhostpreview.com
 .baidu-wenxue.com
 .baidu.cc
 .baidu.com
-.baidu.com.hk
-.baidu.hk
 .baidu.mobi
 .baidu120.cc
 .baidu123.com
@@ -110329,6 +110320,7 @@ zzq12345.gearhostpreview.com
 .baidupcs.com
 .baidupcs.net
 .baidusmartapps.com
+.baidustatic.com
 .baidusx.cc
 .baidusx.com
 .baidutab.com
@@ -110358,13 +110350,12 @@ zzq12345.gearhostpreview.com
 .bilibiligame.net
 .bilibilihelper.com
 .bilibilipay.com
-.bilibiliq.com
 .bilibilitoy.com
 .blbilibili.com
 .cdbaidu.com
 .cqqiyi.com
+.dns.weibo.cn
 .doc-baidu.org
-.ebaidutv.com
 .eqiyingxiao.com
 .eyoubaidu.com
 .gxbaidu.net
@@ -110373,12 +110364,10 @@ zzq12345.gearhostpreview.com
 .hbbaidu.com
 .hnagroup.com
 .hnagroup.net
-.huayiweibo.com
 .huiqiyidiantong.com
 .ialicdn.com
 .igxbaidu.net
 .iqiyi.com
-.iqiyi.demo.uwp
 .iqiyiedge.com
 .iqiyiedge.net
 .iqiyih5.com
@@ -110399,7 +110388,6 @@ zzq12345.gearhostpreview.com
 .qiyipic.com
 .qiyiw.com
 .sobaidupan.com
-.szyweibo.com
 .taobao-img.com
 .taobao.com
 .taobao.global
@@ -110409,8 +110397,6 @@ zzq12345.gearhostpreview.com
 .taobao1111.com
 .taobaocdn.com
 .taobaocity.com
-.taobaotest.com
-.taobaotesting.com
 .tmallalicdn.com
 .uu-baidu.com
 .veryweibo.com
@@ -110420,8 +110406,8 @@ zzq12345.gearhostpreview.com
 .weibochem.com
 .weiboi.com
 .weibolj.com
+.weibomingzi.com
 .weibopay.com
-.weibopie.com
 .weiboreach.com
 .weibosci.com
 .weiboums.com

@@ -1170,6 +1170,8 @@ URL-REGEX,^http://99cn\.info(?=[:/?\x23]|$)
 DOMAIN-SUFFIX,9bis.com
 DOMAIN-SUFFIX,9bis.net
 DOMAIN-SUFFIX,9news.com.au
+DOMAIN-SUFFIX,anntw.com
+DOMAIN-SUFFIX,asiatimes.com
 DOMAIN-SUFFIX,aicu.cc
 DOMAIN-SUFFIX,livingatlas.arcgis.com
 DOMAIN-SUFFIX,basemaps.arcgis.com
@@ -1345,6 +1347,8 @@ DOMAIN-SUFFIX,axios.com
 DOMAIN-SUFFIX,axureformac.com
 DOMAIN-SUFFIX,azirevpn.com
 URL-REGEX,^[a-zA-Z][a-zA-Z0-9+.-]*://(?:[a-zA-Z0-9-]+\.)*boxun[a-zA-Z0-9.-]*\.azurewebsites\.net(?=[:/?\x23]|$)
+DOMAIN-SUFFIX,businessinsider.jp
+DOMAIN-SUFFIX,bunshun.jp
 DOMAIN-SUFFIX,buygpt.pro
 DOMAIN-SUFFIX,boylove.cc
 DOMAIN-SUFFIX,blue-plus.net
@@ -1515,6 +1519,11 @@ DOMAIN-SUFFIX,buzzsprout.com
 DOMAIN-SUFFIX,bvpn.com
 DOMAIN-SUFFIX,bwh1.net
 DOMAIN-SUFFIX,bypasscensorship.org
+DOMAIN-SUFFIX,chugoku-np.co.jp
+DOMAIN-SUFFIX,chibanippo.co.jp
+DOMAIN-SUFFIX,chiangraitimes.com
+DOMAIN-SUFFIX,cdns.com.tw
+DOMAIN-SUFFIX,cnews.com.tw
 DOMAIN-SUFFIX,cohere.com
 DOMAIN-SUFFIX,cnyes.com
 DOMAIN-SUFFIX,cmoney.tw
@@ -1760,6 +1769,7 @@ DOMAIN-SUFFIX,cynscribe.com
 DOMAIN-SUFFIX,ifan.cz.cc
 DOMAIN-SUFFIX,mike.cz.cc
 DOMAIN-SUFFIX,nic.cz.cc
+DOMAIN-SUFFIX,diamond.jp
 DOMAIN-SUFFIX,danmakus.com
 DOMAIN-SUFFIX,duck.ai
 DOMAIN-SUFFIX,dh.net
@@ -2119,6 +2129,8 @@ DOMAIN-SUFFIX,futuremessage.org
 DOMAIN-SUFFIX,fw.cm
 DOMAIN-SUFFIX,fxcm-chinese.com
 DOMAIN-SUFFIX,f95zone.to
+DOMAIN-SUFFIX,gunosy.com
+DOMAIN-SUFFIX,globalnewstv.com.tw
 DOMAIN-SUFFIX,greenbean.media
 DOMAIN-SUFFIX,gamma.app
 DOMAIN-SUFFIX,getmonero.org
@@ -2258,6 +2270,7 @@ DOMAIN-SUFFIX,guishan.org
 DOMAIN-SUFFIX,gumroad.com
 DOMAIN-SUFFIX,gunsamerica.com
 URL-REGEX,^http://gvlib\.com(?=[:/?\x23]|$)
+DOMAIN-SUFFIX,hokkaido-np.co.jp
 DOMAIN-SUFFIX,hkfeature.com
 DOMAIN-SUFFIX,hkcourtnews.com
 DOMAIN-SUFFIX,hkcitycreation.com
@@ -2395,6 +2408,8 @@ DOMAIN-SUFFIX,hxwk.org
 DOMAIN-SUFFIX,hyperrate.com
 DOMAIN-SUFFIX,hypothes.is
 DOMAIN-SUFFIX,ebook.hyread.com.tw
+DOMAIN-SUFFIX,jbpress.ismedia.jp
+DOMAIN-SUFFIX,i-meihua.com
 DOMAIN-SUFFIX,itsacg.com
 DOMAIN-SUFFIX,ipac.global
 DOMAIN-SUFFIX,infosec.exchange
@@ -2518,6 +2533,7 @@ DOMAIN-SUFFIX,iwara.tv
 DOMAIN-SUFFIX,ixquick.com
 DOMAIN-SUFFIX,iyouport.com
 DOMAIN-SUFFIX,iyouport.org
+DOMAIN-SUFFIX,j-cast.com
 DOMAIN-SUFFIX,ga.jspm.io
 DOMAIN-SUFFIX,javchu.com
 DOMAIN-SUFFIX,jkforum.net
@@ -2569,6 +2585,9 @@ DOMAIN-SUFFIX,justhost.ru
 DOMAIN-SUFFIX,justmysocks1.net
 DOMAIN-SUFFIX,juziyue.com
 DOMAIN-SUFFIX,cdn.jwplayer.com
+DOMAIN-SUFFIX,kyoto-np.co.jp
+DOMAIN-SUFFIX,kobe-np.co.jp
+DOMAIN-SUFFIX,kanaloco.jp
 DOMAIN-SUFFIX,kimootoko.net
 DOMAIN-SUFFIX,kards.com
 DOMAIN-SUFFIX,kfor.com
@@ -2623,6 +2642,7 @@ DOMAIN-SUFFIX,kwongwah.com.my
 DOMAIN-SUFFIX,kxsw.life
 DOMAIN-SUFFIX,kzaobao.com
 DOMAIN-SUFFIX,kzeng.info
+DOMAIN-SUFFIX,news.livedoor.com
 DOMAIN-SUFFIX,limedia.tw
 DOMAIN-SUFFIX,lifesitenews.com
 DOMAIN-SUFFIX,linux.sb
@@ -2714,6 +2734,7 @@ URL-REGEX,^http://lyfhk\.net(?=[:/?\x23]|$)
 DOMAIN-SUFFIX,lzjscript.com
 DOMAIN-SUFFIX,lzmtnews.org
 DOMAIN-SUFFIX,leonardo.ai
+DOMAIN-SUFFIX,mainichi.jp
 DOMAIN-SUFFIX,mobilism.org
 DOMAIN-SUFFIX,my-formosa.com.tw
 DOMAIN-SUFFIX,moneynet.com.tw
@@ -2889,6 +2910,12 @@ DOMAIN-SUFFIX,mymoe.moe
 DOMAIN-SUFFIX,myparagliding.com
 DOMAIN-SUFFIX,mypopescu.com
 DOMAIN-SUFFIX,myspacecdn.com
+DOMAIN-SUFFIX,newsdig.tbs.co.jp
+DOMAIN-SUFFIX,news.ntv.co.jp
+DOMAIN-SUFFIX,nishinippon.co.jp
+DOMAIN-SUFFIX,nifty.com
+DOMAIN-SUFFIX,www3.nhk.or.jp
+DOMAIN-SUFFIX,newspicks.com
 DOMAIN-SUFFIX,nhentai.com
 DOMAIN-SUFFIX,nextapple.com
 DOMAIN-SUFFIX,njavtv.com
@@ -3006,6 +3033,7 @@ URL-REGEX,^http://nyaa\.eu(?=[:/?\x23]|$)
 DOMAIN-SUFFIX,nyaa.si
 DOMAIN-SUFFIX,nybooks.com
 DOMAIN-SUFFIX,nypost.com
+DOMAIN-SUFFIX,okinawatimes.co.jp
 DOMAIN-SUFFIX,oldmapsonline.org
 DOMAIN-SUFFIX,umap.openstreetmap.fr
 DOMAIN-SUFFIX,overdrive.com
@@ -3075,6 +3103,8 @@ DOMAIN-SUFFIX,oxfordscholarship.com
 URL-REGEX,^http://www\.oxid\.it(?=[:/?\x23]|$)
 DOMAIN-SUFFIX,ow.ly
 DOMAIN-SUFFIX,ozvoice.org
+DOMAIN-SUFFIX,president.jp
+DOMAIN-SUFFIX,pinview.com.tw
 DOMAIN-SUFFIX,pulsehknews.com
 DOMAIN-SUFFIX,passiontimes.hk
 DOMAIN-SUFFIX,po-kaki-to.com
@@ -3384,6 +3414,8 @@ DOMAIN-SUFFIX,rutracker.org
 URL-REGEX,^http://rxhj\.net(?=[:/?\x23]|$)
 DOMAIN-SUFFIX,raphael.app
 DOMAIN-SUFFIX,rule34.us
+DOMAIN-SUFFIX,smartnews.com
+DOMAIN-SUFFIX,slownews.com
 DOMAIN-SUFFIX,spacedesk.net
 DOMAIN-SUFFIX,singpao.com.hk
 DOMAIN-SUFFIX,shanghainationalparty.com
@@ -3629,6 +3661,13 @@ DOMAIN-SUFFIX,sydneytoday.com
 DOMAIN-SUFFIX,sylfoundation.org
 DOMAIN-SUFFIX,syncback.com
 DOMAIN-SUFFIX,sotwe.com
+DOMAIN-SUFFIX,txbiz.tv-tokyo.co.jp
+DOMAIN-SUFFIX,tokyo-np.co.jp
+DOMAIN-SUFFIX,thaipbsworld.com
+DOMAIN-SUFFIX,thaiexaminer.com
+DOMAIN-SUFFIX,thaipublica.org
+DOMAIN-SUFFIX,taiwantimes.com.tw
+DOMAIN-SUFFIX,taronews.tw
 DOMAIN-SUFFIX,thewitnesshk.com
 DOMAIN-SUFFIX,thestar.com
 DOMAIN-SUFFIX,thestandard.com.hk
@@ -4081,6 +4120,7 @@ DOMAIN-SUFFIX,vporn.com
 DOMAIN-SUFFIX,vrchat.com
 DOMAIN-SUFFIX,vrporn.com
 DOMAIN-SUFFIX,vtunnel.com
+DOMAIN-SUFFIX,welib.gl
 DOMAIN-SUFFIX,waifulabs.com
 DOMAIN-SUFFIX,womany.net
 DOMAIN-SUFFIX,wallhaven.cc
@@ -4272,6 +4312,7 @@ DOMAIN-SUFFIX,xxx.com
 URL-REGEX,^http://xxx\.xxx(?=[:/?\x23]|$)
 DOMAIN-SUFFIX,xxxx.com.au
 URL-REGEX,^http://xxxymovies\.com(?=[:/?\x23]|$)
+DOMAIN-SUFFIX,yomiuri.co.jp
 DOMAIN-SUFFIX,mc.yandex.ru
 DOMAIN-SUFFIX,youversionapi.com
 DOMAIN-SUFFIX,yfsp.tv
