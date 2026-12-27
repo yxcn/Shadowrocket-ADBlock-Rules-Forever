@@ -18,7 +18,7 @@
 
 | `rules/v2/` 下的文件 | 策略 | 规则来源 |
 | --- | --- | --- |
-| `priority-direct.list` | DIRECT | 三台百度图片主机、六台国内服务主机和五台 Apple 静态资源与下载主机，均精确匹配 |
+| `priority-direct.list` | DIRECT | 三台百度图片主机、六台国内服务主机和六台 Apple 静态资源与下载主机，均精确匹配 |
 | `ai.list` | AI | `manual_ai.txt` |
 | `ad-domains.list` | REJECT | 手工和上游广告域名 |
 | `overseas-apps.list` | PROXY | 模板中的 TikTok、CapCut 和其他海外产品，排在广告域名后 |
@@ -70,7 +70,7 @@ SR_BASELINE=/path/to/previous-release python3 -B -m unittest test_rebuild
 
 同一模板中六条国内服务规则也使用 `DOMAIN`，让客户端在查询 IP 前确定直连并优先使用 `direct-dns-server`。移动版只从 `rules/v2/priority-direct.list` 加载这六条。它们不增加本地兜底，也不放行父域、同级主机或下级域名。测试分别检查远程规则来源、匹配范围、直连 DNS 和离线版。
 
-Apple 静态资源与下载也只在该名单中增加精确规则。保留 `manual-proxy.list` 中的 `apple.com`、`icloud.com`、`cdn-apple.com` 和 `mzstatic.com` 后缀。若只有优先直连名单不可用，五个主机会按原后缀走代理。移动版和离线版都要核对下级域名、账号、支付、证书、iCloud 和 `ipcdn.apple.com` 等对照主机，防止扩大直连范围。
+Apple 静态资源与下载也只在该名单中增加精确规则。商店图片主机 `is1-ssl.mzstatic.com` 的规则不覆盖其他图片主机。保留 `manual-proxy.list` 中的 `apple.com`、`icloud.com`、`cdn-apple.com` 和 `mzstatic.com` 后缀。若只有优先直连名单不可用，六个主机会按原后缀走代理。移动版和离线版都要核对下级域名、账号、支付、证书、iCloud 和 `ipcdn.apple.com` 等对照主机，防止扩大直连范围。
 
 **manual_proxy.txt**
 

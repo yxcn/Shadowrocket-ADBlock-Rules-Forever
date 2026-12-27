@@ -44,7 +44,7 @@ DNS Plus 每天同步官方 GFWList，在宽泛直连规则之前匹配。上游
 
 移动版的[优先直连名单](rules/v2/priority-direct.list)还包含六个国内服务主机。它们在 DNS 查询前按完整主机名匹配，优先使用阿里和腾讯的直连 DNS。同一域名下的其他主机沿用原有规则。已使用九份远程名单的用户刷新规则集即可，离线版需另存新快照。
 
-Apple 的 `s.mzstatic.com`、`apps.mzstatic.com`、`updates.cdn-apple.com`、`swcdn.apple.com` 和 `osxapps.itunes.apple.com` 也通过这份名单直连并优先使用国内 DNS。精确规则覆盖该主机上的所有路径。其他 Apple 主机沿用原规则，包括 iCloud、账号和支付接口。实际下载速度取决于网络和 CDN 缓存。
+Apple 的 `s.mzstatic.com`、`apps.mzstatic.com`、`is1-ssl.mzstatic.com`、`updates.cdn-apple.com`、`swcdn.apple.com` 和 `osxapps.itunes.apple.com` 也通过这份名单直连并优先使用国内 DNS。精确规则覆盖该主机上的所有路径。其他 Apple 主机沿用原规则，包括 iCloud、账号和支付接口。实际下载速度取决于网络和 CDN 缓存。
 
 **旧版迁移**　旧版主配置和名单地址保留。首次迁移需要另存移动版，仅刷新旧名单无法增加新的引用。移动版将百度图片精确例外、AI 域名、海外产品、手工代理及手工广告纳入每日构建。远程规则在主配置内按指定位置匹配，广告域名优先于 TikTok 通用代理。
 

@@ -102,13 +102,15 @@ class MobileTests(unittest.TestCase):
             self.assertNotIn(priority, hits[host], host)
 
     def test_apple_downloads_are_exact_and_revert_to_proxy_without_priority_list(self):
-        hosts = ('s.mzstatic.com', 'apps.mzstatic.com', 'updates.cdn-apple.com',
-                 'swcdn.apple.com', 'osxapps.itunes.apple.com')
+        hosts = ('s.mzstatic.com', 'apps.mzstatic.com', 'is1-ssl.mzstatic.com',
+                 'updates.cdn-apple.com', 'swcdn.apple.com', 'osxapps.itunes.apple.com')
         self.check_remote_direct_hosts(hosts)
         controls = {'apple.com', 'mzstatic.com', 'cdn-apple.com', 'itunes.apple.com',
                     'www.apple.com', 'gateway.icloud.com', 'www.icloud.com', 'bag.itunes.apple.com',
                     'idmsa.apple.com', 'appleid.apple.com', 'buy.itunes.apple.com', 'ocsp2.apple.com',
-                    'cstat.cdn-apple.com', 'updates-http.cdn-apple.com', 'ipcdn.apple.com'}
+                    'cstat.cdn-apple.com', 'updates-http.cdn-apple.com', 'ipcdn.apple.com',
+                    'publicassets.cdn-apple.com', 'is1.mzstatic.com', 'is2-ssl.mzstatic.com',
+                    'notis1-ssl.mzstatic.com', 'is1-ssl-alt.mzstatic.com'}
         controls.update('sub.' + host for host in hosts)
         for profile in (self.local, self.offline):
             hits = domain_matches(profile['[Rule]'], self.files, controls)
@@ -118,6 +120,22 @@ class MobileTests(unittest.TestCase):
         hits = domain_matches(self.local['[Rule]'], {**self.files, priority: ''}, hosts)
         for host in hosts:
             self.assertEqual(next(iter(hits[host].values()), None), 'PROXY', host)
+
+    def test_store_image_rule_does_not_widen_or_add_a_local_guard(self):
+        priority = mobile.DIRECTORY / 'priority-direct.list'
+        host = 'is1-ssl.mzstatic.com'
+        row = f'DOMAIN,{host}'
+        self.assertEqual(self.files[priority].splitlines().count(row), 1)
+        self.assertNotIn(row, mobile.GUARDS['priority-direct'])
+        controls = {'sub.' + host, 'is2-ssl.mzstatic.com', host + '.example', 'mzstatic.com'}
+        before = {**self.files, priority: self.files[priority].replace(row + '\n', '')}
+        rules = self.local['[Rule]']
+        old = domain_matches(rules, before, controls | {host})
+        new = domain_matches(rules, self.files, controls | {host})
+        self.assertEqual(next(iter(old[host].values())), 'PROXY')
+        self.assertEqual(next(iter(new[host].items())), (priority, 'DIRECT'))
+        for name in controls:
+            self.assertEqual(old[name], new[name], name)
 
     def test_core_rules_all_512_combinations_and_offline(self):
         samples = json.loads(Path(__file__).with_name('routing-cases.json').read_text(encoding='utf-8'))
