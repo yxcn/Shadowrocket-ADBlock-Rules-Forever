@@ -28,7 +28,7 @@ LAYOUT = (
 SETS = {DIRECTORY / f'{name}.list': policy for policy, name in LAYOUT if name}
 LISTS = (*SETS, CHINA_FILE)
 ALLOWED = {
-    'priority-direct': (9, {'DOMAIN'}),
+    'priority-direct': (14, {'DOMAIN'}),
     'ai': (11, {'DOMAIN-SUFFIX'}),
     'ad-domains': (45000, {'DOMAIN-SUFFIX'}),
     'overseas-apps': (14, {'DOMAIN', 'DOMAIN-SUFFIX'}),

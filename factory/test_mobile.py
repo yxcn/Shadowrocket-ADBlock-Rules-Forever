@@ -79,6 +79,9 @@ class MobileTests(unittest.TestCase):
     def test_domestic_services_use_exact_remote_rules_and_direct_dns(self):
         hosts = ('notify-svc-main-r1.whinbrook.com', 'notify-svc-async.whinbrook.com',
                  'c-gtc.getui.net', 'talk.bz.getui.com', 'sdk-open-phone.getui.com', 'sis.jpush.io')
+        self.check_remote_direct_hosts(hosts)
+
+    def check_remote_direct_hosts(self, hosts):
         priority = mobile.DIRECTORY / 'priority-direct.list'
         items = self.files[priority].splitlines()
         rows = self.local['[Rule]']
@@ -97,6 +100,24 @@ class MobileTests(unittest.TestCase):
                 self.assertEqual(offline[host].get(None), 'DIRECT')
         for host in neighbours:
             self.assertNotIn(priority, hits[host], host)
+
+    def test_apple_downloads_are_exact_and_revert_to_proxy_without_priority_list(self):
+        hosts = ('s.mzstatic.com', 'apps.mzstatic.com', 'updates.cdn-apple.com',
+                 'swcdn.apple.com', 'osxapps.itunes.apple.com')
+        self.check_remote_direct_hosts(hosts)
+        controls = {'apple.com', 'mzstatic.com', 'cdn-apple.com', 'itunes.apple.com',
+                    'www.apple.com', 'gateway.icloud.com', 'www.icloud.com', 'bag.itunes.apple.com',
+                    'idmsa.apple.com', 'appleid.apple.com', 'buy.itunes.apple.com', 'ocsp2.apple.com',
+                    'cstat.cdn-apple.com', 'updates-http.cdn-apple.com', 'ipcdn.apple.com'}
+        controls.update('sub.' + host for host in hosts)
+        for profile in (self.local, self.offline):
+            hits = domain_matches(profile['[Rule]'], self.files, controls)
+            for host in controls:
+                self.assertEqual(next(iter(hits[host].values()), None), 'PROXY', host)
+        priority = mobile.DIRECTORY / 'priority-direct.list'
+        hits = domain_matches(self.local['[Rule]'], {**self.files, priority: ''}, hosts)
+        for host in hosts:
+            self.assertEqual(next(iter(hits[host].values()), None), 'PROXY', host)
 
     def test_core_rules_all_512_combinations_and_offline(self):
         samples = json.loads(Path(__file__).with_name('routing-cases.json').read_text(encoding='utf-8'))

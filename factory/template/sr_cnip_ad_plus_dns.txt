@@ -47,6 +47,13 @@ DOMAIN,talk.bz.getui.com,DIRECT
 DOMAIN,sdk-open-phone.getui.com,DIRECT
 DOMAIN,sis.jpush.io,DIRECT
 
+# Apple 静态资源和下载。只匹配这些主机，保留后面的通用代理后缀。
+DOMAIN,s.mzstatic.com,DIRECT
+DOMAIN,apps.mzstatic.com,DIRECT
+DOMAIN,updates.cdn-apple.com,DIRECT
+DOMAIN,swcdn.apple.com,DIRECT
+DOMAIN,osxapps.itunes.apple.com,DIRECT
+
 {{manual_ai}}
 
 # 先拦截具体广告域名，后匹配共享 CDN 和通用代理
