@@ -1,3 +1,9 @@
 DOMAIN,t10.baidu.com
 DOMAIN,t11.baidu.com
 DOMAIN,t12.baidu.com
+DOMAIN,notify-svc-main-r1.whinbrook.com
+DOMAIN,notify-svc-async.whinbrook.com
+DOMAIN,c-gtc.getui.net
+DOMAIN,talk.bz.getui.com
+DOMAIN,sdk-open-phone.getui.com
+DOMAIN,sis.jpush.io

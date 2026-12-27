@@ -18,7 +18,7 @@
 
 | `rules/v2/` 下的文件 | 策略 | 规则来源 |
 | --- | --- | --- |
-| `priority-direct.list` | DIRECT | 模板中的精确图片例外，优先于广告拦截 |
+| `priority-direct.list` | DIRECT | 三台百度图片主机和六台国内服务主机，均精确匹配，优先于广告拦截 |
 | `ai.list` | AI | `manual_ai.txt` |
 | `ad-domains.list` | REJECT | 手工和上游广告域名 |
 | `overseas-apps.list` | PROXY | 模板中的 TikTok、CapCut 和其他海外产品，排在广告域名后 |
@@ -55,7 +55,7 @@ SR_BASELINE=/path/to/previous-release python3 -B -m unittest test_rebuild
 每日构建运行 `python3 build_confs.py --refresh-china`。只有两版配置及全部名单通过校验，才会写入成品并进入后续发布步骤。
 
 1. 从 [blackmatrix7 的同一个目录快照](https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Shadowrocket/ChinaMaxNoIP)读取两个 Git 对象 ID 和字节数。下载 `ChinaMaxNoIP_Domain.list` 及配套的 `ChinaMaxNoIP.list`，逐个核对，检查两份表头、正文类型计数和总数。旧版 `rules/china-max-no-ip.list` 继续逐字节保留纯域名集原文。
-2. 核验 [MetaCubeX GeoSite CN](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/cn.list) 的字节数、Git 对象 ID 及后缀格式。从中筛选配套关键词命中或配套后缀明确列出的多标签域名。忽略 User-Agent、单标签顶级域和任意子串直连。已有 `.cn` 规则保持原位。
+2. 核验 [MetaCubeX GeoSite CN](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/cn.list) 原文的字节数、Git 对象 ID 和每条记录的格式。只有 `+.` 后缀经小写去重后参与计数和交集计算。精确主机只校验格式，不扩展为后缀。交集仅保留配套关键词命中或配套后缀明确列出的多标签域名。忽略 User-Agent、单标签顶级域和任意子串直连。已有 `.cn` 规则保持原位。
 3. 保留原域名集的精确匹配和前导点语义。按父域优先顺序过滤已有后缀、手工例外、广告、AI 和 GFWList 覆盖的项，只在 `rules/china-max-no-ip-plus.list` 中追加剩余后缀。两个配置只引用这份增强名单。上游许可见 [ChinaMaxNoIP](../rules/china-max-no-ip.LICENSE.txt) 和 [MetaCubeX](../rules/geosite-cn.LICENSE.txt)。
 4. GeoSite CN 也须达到 10 万条。交集为空、较上次减少超过 20% 或超过上次的两倍时停止发布。复核上游后再调整基准。按首条命中检查百度、支付宝、淘宝、B 站和微博等国内域名直连，百度日本站、B 站海外版与 TikTok 走代理，AI 和广告规则仍优先。Stripe 和含 `baidu` 的无关域名应留给后续规则判断。
 5. `resultant/china-supplement.json` 保存三份源文件的 Git 对象 ID、配套文件内容、GeoSite CN 数量和交集。离线运行 `python3 build_confs.py` 时，先用两份 `.git-blob` 验证原始域名集和补全依据，再用本地规则重算增强名单。恢复时使用同一版本的文件。客户端的下载与缓存状态仍需单独检查。
@@ -67,6 +67,8 @@ SR_BASELINE=/path/to/previous-release python3 -B -m unittest test_rebuild
 在 `template/sr_cnip_ad_plus_dns.txt` 中按匹配顺序编写完整规则。例如 `DOMAIN,fonts.googleapis.com,DIRECT` 只匹配该主机，应放在覆盖它的宽泛规则之前。
 
 百度移动页使用 `t10.baidu.com`、`t11.baidu.com` 和 `t12.baidu.com` 加载缩略图。模板对这三台主机使用精确的 `DOMAIN` 直连规则，保留 `manual_reject.txt` 中的后缀拦截。发布前按首条命中验证三台主机直连、各自下级域名仍被拒绝，并核对 `hm.baidu.com` 和 `mobads.baidu.com` 的拦截。
+
+同一模板中六条国内服务规则也使用 `DOMAIN`，让客户端在查询 IP 前确定直连并优先使用 `direct-dns-server`。移动版只从 `rules/v2/priority-direct.list` 加载这六条。它们不增加本地兜底，也不放行父域、同级主机或下级域名。测试分别检查远程规则来源、匹配范围、直连 DNS 和离线版。
 
 **manual_proxy.txt**
 

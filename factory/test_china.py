@@ -115,11 +115,25 @@ class ChinaTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'count'):
                 china.selectors(RAW.replace(key, key[:-1] + '9'), PAIR.replace(key, key[:-1] + '9'))
 
-    def test_geosite_format_and_floor(self):
-        for bad in ('', '<html>\n', GEO, GEO + '\n+.baidu.com', GEO + '\n+.bad..test',
-                    GEO + '\nkeyword:baidu', GEO + '\n+.domain.net,DIRECT', GEO + '\n+.127.0.0.1'):
-            with self.assertRaises(ValueError):
-                china.make_supplement(RAW, PAIR, bad)
+    def test_geosite_only_counts_unique_suffixes(self):
+        geo = GEO + '\n+.baidu.com\n+.BAIDU.com\nbaidu-exact.test\nBAIDU-EXACT.test'
+        count = len(GEO.splitlines())
+        with patch('china.MIN_GEO', count):
+            record = json.loads(china.make_supplement(RAW, PAIR, geo))
+            self.assertEqual(record['geosite_blob'], china.blob_id(geo.encode()))
+            self.assertEqual(record['geosite_count'], count)
+            self.assertEqual(record['matches'], json.loads(china.make_supplement(RAW, PAIR, GEO))['matches'])
+            self.assertNotIn('baidu-exact.test', record['matches'])
+        with patch('china.MIN_GEO', count + 1), self.assertRaisesRegex(ValueError, 'incomplete'):
+            china.make_supplement(RAW, PAIR, geo)
+
+    @patch('china.MIN_GEO', 1)
+    def test_geosite_rejects_invalid_records_even_above_floor(self):
+        for row in ('', '<html>', '+.bad..test', 'keyword:baidu', '+.domain.net,DIRECT',
+                    '+.127.0.0.1', '127.0.0.1', 'baidu', '.bad.org', '*.bad.org', 'bad.org,DIRECT',
+                    'baidu..example', 'a' * 64 + '.org', 'baidu.com ', 'https://baidu.com'):
+            with self.subTest(row=row), self.assertRaisesRegex(ValueError, 'GeoSite CN'):
+                china.make_supplement(RAW, PAIR, GEO + '\n' + row + '\n')
 
     @patch('china.MIN_GEO', 1)
     def test_bounded_suffixes_and_earlier_rules(self):

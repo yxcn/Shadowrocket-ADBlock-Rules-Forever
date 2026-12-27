@@ -76,6 +76,28 @@ class MobileTests(unittest.TestCase):
         self.assertNotRegex(self.files[OFFLINE].lower(), 'rule-set,|domain-set,|update-url|policy-select-name')
         self.assertGreater(len(self.offline['[Rule]']), 150000)
 
+    def test_domestic_services_use_exact_remote_rules_and_direct_dns(self):
+        hosts = ('notify-svc-main-r1.whinbrook.com', 'notify-svc-async.whinbrook.com',
+                 'c-gtc.getui.net', 'talk.bz.getui.com', 'sdk-open-phone.getui.com', 'sis.jpush.io')
+        priority = mobile.DIRECTORY / 'priority-direct.list'
+        items = self.files[priority].splitlines()
+        rows = self.local['[Rule]']
+        self.assertIn('direct-dns-server = https://dns.alidns.com/dns-query, https://doh.pub/dns-query',
+                      self.local['[General]'])
+        self.assertIn('dns-direct-system = false', self.local['[General]'])
+        neighbours = {name for host in hosts for name in
+                      ('sub.' + host, host.partition('.')[2], 'other.' + host.partition('.')[2])}
+        hits = domain_matches(rows, self.files, set(hosts) | neighbours)
+        offline = domain_matches(self.offline['[Rule]'], self.files, hosts)
+        for host in hosts:
+            with self.subTest(host=host):
+                self.assertIn('DOMAIN,' + host, items)
+                self.assertNotIn(f'DOMAIN,{host},DIRECT', rows)
+                self.assertEqual(next(iter(hits[host].items()), None), (priority, 'DIRECT'))
+                self.assertEqual(offline[host].get(None), 'DIRECT')
+        for host in neighbours:
+            self.assertNotIn(priority, hits[host], host)
+
     def test_core_rules_all_512_combinations_and_offline(self):
         samples = json.loads(Path(__file__).with_name('routing-cases.json').read_text(encoding='utf-8'))
         core = {host: policy for policy, hosts in samples['guard'].items() for host in hosts}

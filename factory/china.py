@@ -142,11 +142,16 @@ def make_supplement(original, companion, geo):
     words, explicit = selectors(original, companion)
     names = set()
     for row in geo.splitlines():
-        name = row.removeprefix('+.').lower()
-        if (not row.startswith('+.') or len(name) > 253 or name in names
-                or not (HOST.fullmatch(name) or re.fullmatch(LABEL, name))):
-            raise ValueError('GeoSite CN: expected unique domain suffixes')
-        names.add(name)
+        # Bare hosts are exact matches. Validate them, but never turn them
+        # into suffixes or count them towards the minimum suffix coverage.
+        if not row.startswith('+.'):
+            if len(row) > 253 or not HOST.fullmatch(row):
+                raise ValueError('GeoSite CN: invalid exact host')
+            continue
+        name = row[2:]
+        if len(name) > 253 or not (HOST.fullmatch(name) or re.fullmatch(LABEL, name, re.I | re.ASCII)):
+            raise ValueError('GeoSite CN: invalid domain suffix')
+        names.add(name.lower())
     if len(names) < MIN_GEO:
         raise ValueError('GeoSite CN: incomplete list')
     # Keep the intersection for deterministic offline rebuilds, not a second
