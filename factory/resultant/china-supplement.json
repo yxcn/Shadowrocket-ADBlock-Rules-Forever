@@ -1,8 +1,8 @@
 {
   "domain_blob": "40d39175e20da03a3200ba0e332da9e76c3898f1",
   "companion_blob": "8aee3c6d958e44f13886ae4b8b7879ed4607c706",
-  "geosite_blob": "1843e21876a8b127a54c53e83d7e1cd50d74a4fe",
-  "geosite_count": 108586,
+  "geosite_blob": "8ea6454db7d44e3aa6032b07ab1ed9f9cddbf3a8",
+  "geosite_count": 108601,
   "companion": [
     "# NAME: ChinaMaxNoIP",
     "# AUTHOR: blackmatrix7",
@@ -383,6 +383,7 @@
     "baiduxiaodai.com",
     "baiduxiaoshuo.com",
     "baiduyangguang.org",
+    "baiduyijian.com",
     "baiduyun.com",
     "baiduyun.wiki",
     "baiduyuncdn.com",

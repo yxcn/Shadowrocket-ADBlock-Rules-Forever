@@ -3,11 +3,11 @@
 # REPO: https://github.com/blackmatrix7/ios_rule_script
 # Modified by DNS Plus: append verified domain suffixes only.
 # Cross-check: https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/cn.list
-# Supplement: 2d48c3a066967caadb3cba5546baa0ab986d6296
+# Supplement: 284d924e6cd406e94f9861f03de7d262ef63c3ae
 # DOMAIN: 270
-# DOMAIN-SUFFIX: 110140
-# ADDED: 306
-# TOTAL: 110410
+# DOMAIN-SUFFIX: 110141
+# ADDED: 307
+# TOTAL: 110411
 .0.zone
 .00.net
 .000.link
@@ -110331,6 +110331,7 @@ zzq12345.gearhostpreview.com
 .baiduxiaodai.com
 .baiduxiaoshuo.com
 .baiduyangguang.org
+.baiduyijian.com
 .baiduyun.com
 .baiduyun.wiki
 .baiduyuncdn.com
