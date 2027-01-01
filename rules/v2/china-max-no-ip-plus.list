@@ -3,7 +3,7 @@
 # REPO: https://github.com/blackmatrix7/ios_rule_script
 # Modified by DNS Plus: append verified domain suffixes only.
 # Cross-check: https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/cn.list
-# Supplement: 284d924e6cd406e94f9861f03de7d262ef63c3ae
+# Supplement: 0761f6cf814fb0b8d43637a2594febeeed9fdf80
 # DOMAIN: 270
 # DOMAIN-SUFFIX: 110141
 # ADDED: 307
